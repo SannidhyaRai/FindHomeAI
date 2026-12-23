@@ -1,0 +1,51 @@
+# Secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Test and tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Local databases (SQLite, including WAL files)
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite3
+
+# ChromaDB persistent storage
+chroma_db/
+
+# Raw scraped data
+data/raw/
+
+# Playwright output
+playwright-report/
+test-results/
+
+# Logs
+*.log
+logs/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
