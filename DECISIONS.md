@@ -1,0 +1,55 @@
+# Decisions
+
+Why FindHome AI is built the way it is. This file covers only big choices that had real alternatives. For a quick list of everything decided, see [PLAN.md](PLAN.md#decisions).
+
+If a decision changes, mark the old entry as replaced and add a new one, so the history stays visible.
+
+## 1. Use sample data and datasets instead of scraping
+
+**Date:** 2026-12-24 | **Status:** Accepted
+
+- **Options:** scrape property sites such as 99acres, enter listings by hand, use a public dataset, or create sample data
+- **Chose:** realistic sample data first, then a public dataset
+- **Why:** Scraping may break the sites' terms, can be blocked at any time and needs constant upkeep. Entering listings by hand takes too much time. Sample data lets us build and test the app straight away.
+- **Downside:** Listings won't be current, and a dataset's licence may stop us from publishing it.
+- **Look at this again if:** a free, permitted source of current listings appears.
+
+## 2. Use five agents, and test them against one
+
+**Date:** 2026-12-24 | **Status:** Accepted, to be tested in Phase 7
+
+- **Options:** fixed steps in code, one agent with every tool, or a team of specialist agents
+- **Chose:** a Coordinator with four specialists: Scout, Area Analyst, Finance and Guide
+- **Why:** Each agent has a clear job and a small set of tools, so it can be built and tested on its own. The Coordinator can also send work back when the results aren't good enough. Building a multi-agent system is one of the project's goals too.
+- **Downside:** More AI calls, slower answers and more that can go wrong. One agent might do just as well.
+- **Look at this again if:** the Phase 7 comparison shows that a single agent is as good or better.
+
+## 3. Do calculations in code, not with AI
+
+**Date:** 2026-12-24 | **Status:** Accepted
+
+- **Options:** let the AI work out scores, EMIs and verdicts, as the original spec suggests, or calculate them in code
+- **Chose:** code does the calculations. Agents decide when to use them and explain the results
+- **Why:** AI models can get sums wrong and give different answers to the same question. Code gives the same result every time, can be tested and uses no AI quota.
+- **Downside:** We have to write and maintain the rules ourselves, and fixed rules can miss unusual cases.
+- **Look at this again if:** the fixed rules often give results that don't make sense.
+
+## 4. Use SQLite locally and Postgres in the live app
+
+**Date:** 2026-12-24 | **Status:** Accepted, host to be chosen in Phase 8
+
+- **Options:** SQLite everywhere, Postgres everywhere, or one for each place
+- **Chose:** SQLite for development and a free hosted Postgres database for the live app
+- **Why:** Files saved on Streamlit Cloud can be lost when the app restarts, which would delete accounts and favourites. A hosted database keeps them safe. SQLite needs no setup and works offline, which suits development.
+- **Downside:** The two databases behave slightly differently, so we need to test on both.
+- **Look at this again if:** those differences cause bugs. We would then use Postgres everywhere.
+
+## 5. Start with Streamlit, and add an API later if it's useful
+
+**Date:** 2026-12-24 | **Status:** Accepted
+
+- **Options:** Streamlit only, or a separate frontend with a FastAPI backend from the start
+- **Chose:** Streamlit first, with a FastAPI service as an optional last phase
+- **Why:** Streamlit lets us build the whole app in Python and host it for free, so more time goes into the agents and search. Keeping the main logic separate from the Streamlit code makes it easier to add an API later.
+- **Downside:** Less control over the design, and less backend work to show until the API exists.
+- **Look at this again if:** Streamlit gets in the way of a feature we need, or Phase 9 is finished.

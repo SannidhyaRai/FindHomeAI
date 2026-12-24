@@ -7,6 +7,7 @@ An agentic RAG app that helps people buy homes in New Delhi, Bangalore, Hyderaba
 ## Where to look
 
 - [PLAN.md](PLAN.md): decisions, agent design, phases and progress. Read it first.
+- [DECISIONS.md](DECISIONS.md): why the big choices were made. Add an entry when one is made or changed
 - [Blueprint](FindHome-AI-Blueprint.md): features and overall design
 - [Implementation Spec](FindHome-AI-Implementation-Spec.md): prompts, function contracts and pseudocode
 
@@ -24,7 +25,7 @@ If they disagree, PLAN.md wins. Before using code or model names from the spec, 
 
 ## Folder structure
 
-Exists now: the three documents above, this file and `.gitignore`.
+Exists now: the documents above, `README.md`, this file and `.gitignore`.
 
 Planned, with folders created only when a phase needs them:
 

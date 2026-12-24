@@ -11,9 +11,11 @@ Where they disagree with this file, this file wins.
 
 ## Decisions
 
+The reasons behind the biggest choices are in [DECISIONS.md](DECISIONS.md).
+
 | Topic | Decision |
 |---|---|
-| Purpose | Public portfolio project, no deadline |
+| Purpose | Public portfolio project for AI Engineer and SDE roles, no deadline |
 | Budget | ₹0, hard limit |
 | Listings | Realistic sample data first, then a real dataset. No scraping and no manual entry |
 | Data format | One standard listing format. Each data source gets its own importer |
@@ -66,14 +68,15 @@ No AI, API key or database.
 - [ ] Add a map with a pin for each listing
 - [ ] Show the "Sample data" label
 - [ ] Test filters, price formatting and validation, including minimum and maximum price used together
+- [ ] Run the tests automatically on every push with GitHub Actions
 
-**Done when:** the app runs locally and all tests pass.
+**Done when:** the app runs locally, and all tests pass locally and on GitHub.
 
 ### Phase 2: Go live
 
 - [ ] Deploy to Streamlit Cloud
 - [ ] Keep development-only packages out of the deployed app
-- [ ] Add the live link to a short README
+- [ ] Add the live link and a test status badge to the README
 
 **Done when:** the public link works and survives a restart.
 
@@ -91,8 +94,12 @@ No AI, API key or database.
 - [ ] Build the Guide agent, with sources shown in every answer
 - [ ] Add a chat box, with a simple way to reach Scout or Guide until the Coordinator exists
 - [ ] Add caching, retries and a filters-only fallback
+- [ ] Log each agent run: steps, AI calls, time taken and errors, without personal details or secrets
+- [ ] Build an AI test set of about 25 search queries, plus Guide questions with known answers
+- [ ] Write a script that scores filter accuracy, search quality and whether Guide's sources support its answers. Run it by hand, not on every push, to save quota
+- [ ] Set target scores before the first full run, and save the results in the repo
 
-**Done when:** about 25 test queries produce the right filters, Guide's test answers match their cited sources, Guide says so when its documents don't cover a question, and running out of quota doesn't break the app.
+**Done when:** the AI test set meets its target scores, Guide's test answers match their cited sources, Guide says so when its documents don't cover a question, and running out of quota doesn't break the app.
 
 ### Phase 4: Real data
 
@@ -133,8 +140,10 @@ No AI, API key or database.
 - [ ] Remember earlier results, so "#2" works in follow-up messages
 - [ ] Add the comparison page and open links
 - [ ] Test agent selection, handoffs, the call cap and several multi-turn conversations
+- [ ] Build a single-agent version with the same tools, and run it and the five-agent team on the same questions
+- [ ] Publish the comparison of accuracy, AI calls and speed, whichever wins
 
-**Done when:** test questions reach the right agents, at least one test shows work being sent back and redone, the call cap holds, and comparison links open without login.
+**Done when:** test questions reach the right agents, at least one test shows work being sent back and redone, the call cap holds, comparison links open without login, and the one-agent vs five-agent results are published.
 
 ### Phase 8: Accounts
 
@@ -152,9 +161,20 @@ No AI, API key or database.
 - [ ] Add New Delhi, Hyderabad and Noida
 - [ ] Add Google login (optional)
 - [ ] Polish the design and error messages
-- [ ] Complete the README with a demo GIF
+- [ ] Complete the README with a demo GIF, a design diagram, test results, main decisions and limitations
 
 **Done when:** every city passes a full walkthrough.
+
+### Phase 10: Separate API (optional)
+
+Only start this once Phase 9 is finished.
+
+- [ ] Find a free host that suits the API
+- [ ] Move search and agent access behind a small FastAPI service
+- [ ] Add input checks, rate limits, API tests and documentation
+- [ ] Connect the Streamlit app to the API
+
+**Done when:** the live app works through the API, still at ₹0.
 
 ## Known problems in the reference documents
 
