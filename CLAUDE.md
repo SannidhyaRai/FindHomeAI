@@ -2,7 +2,7 @@
 
 An agentic RAG app that helps people buy homes in New Delhi, Bangalore, Hyderabad and Noida. Five agents work together: Coordinator, Scout, Area Analyst, Finance and Guide. It is a public portfolio project with a hard ₹0 budget.
 
-**Status:** planning only. There is no application code yet, and everything marked *(planned)* does not exist. Update this file as things are built.
+**Status:** Phase 1 (sample listings, filters, cards and map) is built. Anything marked *(planned)* does not exist yet. Update this file as things are built.
 
 ## Where to look
 
@@ -13,29 +13,30 @@ An agentic RAG app that helps people buy homes in New Delhi, Bangalore, Hyderaba
 
 If they disagree, PLAN.md wins. Before using code or model names from the spec, check "Known problems in the reference documents" in PLAN.md.
 
-## Tech stack (all planned)
+## Tech stack
 
-- **App:** Python 3.11+, Streamlit, hosted on Streamlit Cloud
+- **App:** Python 3.11+, Streamlit, Pydantic. Hosted on Streamlit Cloud *(planned)*
 - **Maps:** Folium with streamlit-folium
-- **Agents:** LangGraph with Gemini (free tier)
-- **RAG:** ChromaDB, with separate collections for listings and home-buying documents
-- **Place data:** OpenStreetMap (Overpass and Nominatim)
-- **User data:** SQLite locally, hosted Postgres in the live app
-- **Tests:** pytest
+- **Agents** *(planned)*: LangGraph with Gemini (free tier)
+- **RAG** *(planned)*: ChromaDB, with separate collections for listings and home-buying documents
+- **Place data** *(planned)*: OpenStreetMap (Overpass and Nominatim)
+- **User data** *(planned)*: SQLite locally, hosted Postgres in the live app
+- **Tests:** pytest, run on every push by GitHub Actions
 
 ## Folder structure
-
-Exists now: the documents above, `README.md`, this file and `.gitignore`.
-
-Planned, with folders created only when a phase needs them:
 
 ```
 app.py          Streamlit entry point
 config/         Settings and constants
-data/           Listing format, sample data, importers and Guide's documents
-ui/             Pages and components
-utils/          Formatting and map links
+data/           Listing format, loader and sample data
+ui/components/  Filter panel, property card and map
+utils/          Filtering, formatting and map links
 tests/          pytest tests
+```
+
+Planned, with folders created only when a phase needs them. `data/` will also hold importers and Guide's documents.
+
+```
 rag/            Embeddings, and listing and document search
 agents/         The five agents
   tools/        Functions the agents can call
@@ -43,9 +44,7 @@ database/       User data storage
 auth/           Login and signup
 ```
 
-## Commands (planned, for PowerShell)
-
-These will not work until Phase 1 creates the files they need.
+## Commands (PowerShell)
 
 ```powershell
 python -m venv venv
@@ -55,7 +54,7 @@ streamlit run app.py
 pytest
 ```
 
-`requirements.txt` will hold only what the live app needs.
+`requirements.txt` holds only what the live app needs.
 
 ## Conventions
 

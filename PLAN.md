@@ -7,7 +7,7 @@ This is the current plan. It builds on two reference documents:
 
 Where they disagree with this file, this file wins.
 
-**Status:** Phase 1 not started.
+**Status:** Phase 1 is built and tested locally. The automatic tests on GitHub still need their first run.
 
 ## Decisions
 
@@ -60,14 +60,14 @@ A phase is finished when its "Done when" line is true.
 
 No AI, API key or database.
 
-- [ ] Set up the project, dependencies and tests, and check they work on the installed Python version
-- [ ] Define the standard listing format with validation
-- [ ] Create about 30 sample listings across 6–8 Bangalore localities, including some with missing details
-- [ ] Add filters for BHK, price, locality, property type and possession, plus sorting
-- [ ] Add property cards with lakh/crore prices and a directions link
-- [ ] Add a map with a pin for each listing
-- [ ] Show the "Sample data" label
-- [ ] Test filters, price formatting and validation, including minimum and maximum price used together
+- [x] Set up the project, dependencies and tests, and check they work on the installed Python version
+- [x] Define the standard listing format with validation
+- [x] Create about 30 sample listings across 6–8 Bangalore localities, including some with missing details
+- [x] Add filters for BHK, price, locality, property type and possession, plus sorting
+- [x] Add property cards with lakh/crore prices and a directions link
+- [x] Add a map with a pin for each listing
+- [x] Show the "Sample data" label
+- [x] Test filters, price formatting and validation, including minimum and maximum price used together
 - [ ] Run the tests automatically on every push with GitHub Actions
 
 **Done when:** the app runs locally, and all tests pass locally and on GitHub.

@@ -1,0 +1,5 @@
+# Packages the live app needs
+folium==1.0.0
+pydantic==2.14.4
+streamlit==1.69.0
+streamlit-folium==0.29.0

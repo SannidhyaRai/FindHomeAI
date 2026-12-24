@@ -2,7 +2,21 @@
 
 An agentic RAG app to help people in India find and evaluate homes. You describe what you want in plain language, and a team of AI agents searches listings, checks the neighbourhood and looks at the finances.
 
-> **Status: planning.** The design is done, but the app isn't built yet. Everything below describes what is planned. See [PLAN.md](PLAN.md) for progress.
+> **Status: early build.** The first version works locally: sample Bangalore homes with filters, property cards and a map. The AI agents aren't built yet. See [PLAN.md](PLAN.md) for progress.
+
+## Run it locally
+
+You need Python 3.11 or newer. In PowerShell:
+
+```powershell
+git clone https://github.com/SannidhyaRai/FindHomeAI.git
+cd FindHomeAI
+python -m venv venv
+venv\Scripts\python -m pip install -r requirements-dev.txt
+venv\Scripts\python -m streamlit run app.py
+```
+
+To run the tests: `venv\Scripts\python -m pytest`
 
 ## What it will do
 
@@ -46,7 +60,7 @@ The whole project is designed to run on free tiers.
 
 ## About the data
 
-The first version will use realistic sample listings with invented project names, clearly labelled in the app. Real datasets will be added later, with their source and date shown. Missing information will appear as "Not available" instead of being guessed.
+The app currently uses realistic sample listings with invented homes, projects and builders, clearly labelled in the app. Real datasets will be added later, with their source and date shown. Missing information will appear as "Not available" instead of being guessed.
 
 FindHome AI is a portfolio project, not financial or legal advice.
 
