@@ -1,8 +1,12 @@
 # FindHome AI
 
+[![Tests](https://github.com/SannidhyaRai/FindHomeAI/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/SannidhyaRai/FindHomeAI/actions/workflows/tests.yml)
+
+**[Open the live app](https://findhome-ai.streamlit.app/)**. It may need a moment to wake up if nobody has used it recently.
+
 An agentic RAG app to help people in India find and evaluate homes. You describe what you want in plain language, and a team of AI agents searches listings, checks the neighbourhood and looks at the finances.
 
-> **Status: early build.** The first version works locally: sample Bangalore homes with filters, property cards and a map. The AI agents aren't built yet. See [PLAN.md](PLAN.md) for progress.
+> **Status: early build.** The first version is live: sample Bangalore homes with filters, property cards and a map. The AI agents aren't built yet. See [PLAN.md](PLAN.md) for progress.
 
 ## Run it locally
 

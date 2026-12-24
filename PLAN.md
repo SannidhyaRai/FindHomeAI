@@ -7,7 +7,7 @@ This is the current plan. It builds on two reference documents:
 
 Where they disagree with this file, this file wins.
 
-**Status:** Phase 1 is built and tested locally. The automatic tests on GitHub still need their first run.
+**Status:** Phases 1 and 2 finished. Phase 3 not started.
 
 ## Decisions
 
@@ -68,15 +68,15 @@ No AI, API key or database.
 - [x] Add a map with a pin for each listing
 - [x] Show the "Sample data" label
 - [x] Test filters, price formatting and validation, including minimum and maximum price used together
-- [ ] Run the tests automatically on every push with GitHub Actions
+- [x] Run the tests automatically on every push with GitHub Actions
 
 **Done when:** the app runs locally, and all tests pass locally and on GitHub.
 
 ### Phase 2: Go live
 
-- [ ] Deploy to Streamlit Cloud
-- [ ] Keep development-only packages out of the deployed app
-- [ ] Add the live link and a test status badge to the README
+- [x] Deploy to Streamlit Cloud: https://findhome-ai.streamlit.app/
+- [x] Keep development-only packages out of the deployed app
+- [x] Add the live link and a test status badge to the README
 
 **Done when:** the public link works and survives a restart.
 
