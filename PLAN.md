@@ -21,12 +21,34 @@ Where they disagree with this file, this file wins.
 | Real data | May not be current, so the dataset's date is always shown. If its licence forbids republishing, it stays out of the repo and the live app |
 | Missing data | Shown as "Not available", never guessed |
 | Area score | Uses only the categories that have data |
-| Calculations | Done in code. Gemini only interprets requests and explains results |
-| AI use | Target of 1–2 Gemini calls per search. Filters keep working when the quota runs out |
+| Design | Agentic RAG with five agents working together (see [Agents](#agents)) |
+| Calculations | Done in code. Agents decide which tools to use and explain the results, but never do the maths themselves |
+| AI use | Target of 1–2 Gemini calls for a simple search. Questions that need the whole team may take about 6–10, with a hard cap per question. Filters keep working when the quota runs out |
 | Verdict | BUY/WAIT/AVOID from fixed rules, with the reason shown. "Not available" with fewer than 3 similar listings. Includes a "not financial advice" note |
 | Access | Anyone can browse. Login is only for saving |
 | Comparison links | Open to anyone with the link. They show no personal details |
 | User data | SQLite for local development, free hosted Postgres for the live app |
+
+## Agents
+
+| Agent | Job | Tools | Built in |
+|---|---|---|---|
+| **Coordinator** | Understands the request, assigns work and combines the answers | The other four agents | Phase 7 |
+| **Scout** | Finds and ranks homes, and widens the search when there are too few matches | Listing search, filters | Phase 3 |
+| **Guide** | Answers questions about RERA, home loans and the buying process, with sources | Document search | Phase 3 |
+| **Area Analyst** | Judges a neighbourhood | OpenStreetMap places, area scores | Phase 5 |
+| **Finance** | Checks price and affordability | EMI calculator, similar listings, verdict rules | Phase 6 |
+
+**How they work together**
+
+- Each agent chooses its own tools, looks at the results and decides what to do next.
+- The Coordinator calls only the agents a question needs, and can send work back. For example, if Finance finds every home overpriced, Scout can search again.
+- Agents share results through the LangGraph state.
+- The app shows which agents ran and what they did.
+- When an agent changes the user's request, such as widening the search area, the answer says so.
+- When the call cap is reached, the Coordinator answers with what it has and says what is missing.
+
+**RAG sources:** property listings (Scout) and home-buying documents (Guide), kept in separate ChromaDB collections.
 
 ## Phases
 
@@ -55,18 +77,22 @@ No AI, API key or database.
 
 **Done when:** the public link works and survives a restart.
 
-### Phase 3: Chat search
+### Phase 3: RAG, Scout and Guide
 
 - [ ] Create a Gemini API key and store it in `.env` and Streamlit secrets
 - [ ] Check the daily free limit in AI Studio
 - [ ] Choose currently supported Gemini chat and embedding models
 - [ ] Load listings into ChromaDB using Gemini embeddings
 - [ ] Decide how the live app gets its ChromaDB data (rebuilt at startup or committed to the repo)
-- [ ] Turn plain-language requests into filters
-- [ ] Rank matches and explain them
+- [ ] Set the AI call cap per question, based on the daily limit
+- [ ] Build the Scout agent: turn plain-language requests into filters, search, rank matches and explain them
+- [ ] Let Scout widen a search that finds too few matches, and tell the user
+- [ ] Collect home-buying documents we are allowed to use, and load them into their own collection
+- [ ] Build the Guide agent, with sources shown in every answer
+- [ ] Add a chat box, with a simple way to reach Scout or Guide until the Coordinator exists
 - [ ] Add caching, retries and a filters-only fallback
 
-**Done when:** about 25 test queries produce the right filters, and running out of quota doesn't break the app.
+**Done when:** about 25 test queries produce the right filters, Guide's test answers match their cited sources, Guide says so when its documents don't cover a question, and running out of quota doesn't break the app.
 
 ### Phase 4: Real data
 
@@ -78,32 +104,37 @@ No AI, API key or database.
 
 **Done when:** 20 imported listings match the source.
 
-### Phase 5: Area scores
+### Phase 5: Area Analyst
 
 - [ ] Get nearby places from OpenStreetMap, with caching
 - [ ] Score schools, healthcare, transit, shopping and green spaces in code
 - [ ] Look for reliable safety and growth data, and show "Not available" if there is none
+- [ ] Build the Area Analyst agent on top of these tools
 - [ ] Add score breakdowns to the app
 
-**Done when:** known inputs give the expected scores, and an outage shows "Not available".
+**Done when:** known inputs give the expected scores, the agent answers area questions on its own, and an outage shows "Not available".
 
-### Phase 6: Finance
+### Phase 6: Finance agent
 
 - [ ] Add an EMI calculator with adjustable loan terms
 - [ ] Compare asking prices with similar listings
 - [ ] Set the rules for the BUY/WAIT/AVOID verdict and show the reasons
 - [ ] Add rental yield, price trend, 5-year ROI and buy vs rent where real data exists
+- [ ] Build the Finance agent on top of these tools
 
-**Done when:** results match hand calculations.
+**Done when:** results match hand calculations, and the agent answers price and loan questions on its own.
 
-### Phase 7: Full chat
+### Phase 7: Coordinator and teamwork
 
-- [ ] Build the LangGraph coordinator and routes
+- [ ] Build the Coordinator, which chooses the agents for each question
+- [ ] Let agents pass results to each other, and let the Coordinator send work back
+- [ ] Enforce the call cap across the whole team
+- [ ] Show the steps each agent took
 - [ ] Remember earlier results, so "#2" works in follow-up messages
 - [ ] Add the comparison page and open links
-- [ ] Test every route and several multi-turn conversations
+- [ ] Test agent selection, handoffs, the call cap and several multi-turn conversations
 
-**Done when:** every route passes its tests, and comparison links open without login.
+**Done when:** test questions reach the right agents, at least one test shows work being sent back and redone, the call cap holds, and comparison links open without login.
 
 ### Phase 8: Accounts
 
@@ -132,6 +163,8 @@ Check this list before copying anything from them.
 - `gemini-2.0-flash` and `embedding-001` appear to be retired. Confirm on the [Gemini deprecations page](https://ai.google.dev/gemini-api/docs/deprecations).
 - The search code drops the maximum price when a minimum is also set.
 - The ChromaDB setup never connects the Gemini embeddings.
+- The LangGraph design follows mostly fixed routes, so agents can't choose tools or send work back. It also has no Guide agent.
+- The Area Analyst and Finance prompts ask the AI to calculate scores and prices. We do that in code.
 - Area-only questions also trigger the Finance Agent.
 - Nothing extracts property IDs for comparisons, or the locality for area questions.
 - "Comparable sales" are really asking prices.
@@ -140,4 +173,4 @@ Check this list before copying anything from them.
 
 ## Later
 
-The blueprint's V2 roadmap is out of scope for now, apart from shareable comparison links. Current listings could be added through a new importer if a free, permitted source appears.
+The blueprint's V2 roadmap is out of scope for now, apart from shareable comparison links. That includes the Negotiation Coach and Tour Guide agents. Current listings could be added through a new importer if a free, permitted source appears.
