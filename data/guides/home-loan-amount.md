@@ -6,7 +6,7 @@ checked: 2026-12-25
 
 ## Maximum loan and down payment
 
-RBI limits how much of a home's value a bank can lend. The limit is 90% for loans up to ₹30 lakh, 80% for loans above ₹30 lakh and up to ₹75 lakh, and 75% for loans above ₹75 lakh. You pay the rest yourself as the down payment. A bank may offer you less, based on your income and credit history.
+RBI limits how much of a home's value a bank can lend. The limit depends on the size of the loan, not the price of the home. It is 90% for loans up to ₹30 lakh, 80% for loans above ₹30 lakh and up to ₹75 lakh, and 75% for loans above ₹75 lakh. You pay the rest yourself as the down payment. A bank may offer you less, based on your income and credit history.
 
 Sources: [RBI Housing Finance circular](https://www.rbi.org.in/Scripts/BS_ViewMasCirculardetails.aspx?id=12824)
 

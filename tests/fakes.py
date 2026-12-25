@@ -4,6 +4,8 @@ from types import SimpleNamespace
 
 from langchain_core.messages import AIMessage
 
+from agents.gemini import Gemini
+
 
 class FakeModel:
     """Replays a script. Each entry is a reply, or an error to raise."""
@@ -27,3 +29,8 @@ class FakeModel:
 
 def call(tool, **args):
     return AIMessage("", tool_calls=[{"name": tool, "args": args, "id": f"{tool}-{len(args)}"}])
+
+
+def gemini(model: FakeModel) -> Gemini:
+    """One scripted model with no backup, and nothing remembered between tests."""
+    return Gemini(models=["fake"], connect_to=lambda name: model, resting={})

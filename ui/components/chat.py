@@ -1,13 +1,21 @@
 """The chat box, where visitors choose to ask Scout or Guide."""
 
 from collections.abc import Sequence
+from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 import streamlit as st
 
 from agents.tools.homes import HomeResults, format_filters
-from config.settings import MAX_QUESTION_LENGTH
+from config.settings import (
+    ANSWER_CACHE_SECONDS,
+    ANSWER_CACHE_SIZE,
+    MAX_QUESTION_LENGTH,
+    MAX_QUESTIONS,
+)
 from data.listing import Listing
 from rag.guides import GuideSection
+from utils.cache import AnswerCache, normalise
 
 SCOUT, GUIDE = "Scout", "Guide"
 _JOBS = {SCOUT: "Finds homes", GUIDE: "Answers questions about buying"}
@@ -16,10 +24,7 @@ _EXAMPLES = {
     GUIDE: "Try: How much can a builder ask for before signing the agreement?",
 }
 _WAITING = {SCOUT: "Scout is searching…", GUIDE: "Guide is reading…"}
-_UNAVAILABLE = (
-    "{agent} isn't available right now. The free AI service may be busy or out of its daily "
-    "quota. The filters on the left still work."
-)
+_FILTERS_WORK = "The filters on the left still work."
 _NOTES = {
     SCOUT: "Scout is an AI and can make mistakes.",
     GUIDE: "Guide is an AI and can make mistakes, so check its sources. This isn't legal, tax "
@@ -34,6 +39,11 @@ def _get_index(_listings: list[Listing], city_id: str):
     from rag.search import load_search_index
 
     return load_search_index(_listings, load_guides())
+
+
+@st.cache_resource(show_spinner=False)
+def _get_cache() -> AnswerCache:
+    return AnswerCache(ANSWER_CACHE_SECONDS, ANSWER_CACHE_SIZE)
 
 
 def show_filter_results() -> None:
@@ -57,40 +67,64 @@ def _ask(
     city_name: str,
 ) -> dict:
     # Imported here because these are slow to load, and only the chat needs them.
-    from agents.common import AgentError, ChatTurn
-
-    history = [ChatTurn(m["role"], m["text"]) for m in earlier if not m.get("failed")]
-    try:
-        index = _get_index(listings, city_id)
-        if agent == GUIDE:
-            return _ask_guide(question, index, history)
-        return _ask_scout(question, index, history, listings, city_name)
-    except AgentError:
-        return {"role": "assistant", "text": _UNAVAILABLE.format(agent=agent), "failed": True}
-
-
-def _ask_scout(question, index, history, listings: list[Listing], city_name: str) -> dict:
+    from agents.common import ChatTurn
+    from agents.gemini import AgentError, Gemini
+    from agents.guide import ask_guide
+    from agents.runs import run_agent
     from agents.scout import ask_scout
 
-    answer = ask_scout(
-        question,
-        listings,
-        index,
-        city_name,
-        history=history,
-        previous=st.session_state.get("scout_previous"),
-    )
+    history = tuple(ChatTurn(m["role"], m["text"]) for m in earlier if not m.get("failed"))
+    previous = st.session_state.get("scout_previous") if agent == SCOUT else None
+
+    def ask(gemini: Gemini):
+        index = _get_index(listings, city_id)
+        if agent == GUIDE:
+            return ask_guide(question, index, history, gemini)
+        return ask_scout(question, listings, index, city_name, history, previous, gemini)
+
+    # The same words can mean something else later in a chat, so the chat is part of the key.
+    search = (format_filters(previous.request), previous.preferences) if previous else ()
+    key = (city_id, normalise(question), history, search)
+    try:
+        run = run_agent(agent, key, _get_cache(), ask)
+    except AgentError as error:
+        text = _explain_failure(agent, error.reason)
+        return {"role": "assistant", "text": text, "failed": True}
+
+    answer = run.answer
+    if not run.cached:
+        st.session_state.questions_asked = st.session_state.get("questions_asked", 0) + 1
+    if agent == GUIDE:
+        return {"role": "assistant", "text": answer.text, "sources": _source_lines(answer.sources)}
     if answer.results is not None:
         st.session_state.scout_results = answer.results
         st.session_state.scout_previous = answer.results
     return {"role": "assistant", "text": answer.text, "notices": _notices(answer.results)}
 
 
-def _ask_guide(question, index, history) -> dict:
-    from agents.guide import ask_guide
+def _explain_failure(agent: str, reason: str) -> str:
+    """Say what the visitor can do about it. The reasons are in agents/gemini.py."""
+    if reason == "busy":
+        return (
+            f"{agent} is busy, because the free AI service has too many requests right now. "
+            f"Please try again in a minute. {_FILTERS_WORK}"
+        )
+    if reason == "daily_limit":
+        return (
+            f"{agent} has used up today's free AI quota. It resets at "
+            f"{quota_reset_time(datetime.now(ZoneInfo('UTC')))} India time. {_FILTERS_WORK}"
+        )
+    if reason == "not_set_up":
+        return f"{agent} isn't set up on this site yet. {_FILTERS_WORK}"
+    return f"Something went wrong, so {agent} couldn't answer. {_FILTERS_WORK}"
 
-    answer = ask_guide(question, index, history)
-    return {"role": "assistant", "text": answer.text, "sources": _source_lines(answer.sources)}
+
+def quota_reset_time(now: datetime) -> str:
+    """Google resets daily quotas at midnight Pacific time. Return that in India time."""
+    pacific = ZoneInfo("America/Los_Angeles")
+    tomorrow = now.astimezone(pacific).date() + timedelta(days=1)
+    reset = datetime.combine(tomorrow, time(), pacific).astimezone(ZoneInfo("Asia/Kolkata"))
+    return f"{reset:%I:%M %p}".lstrip("0").lower()
 
 
 def _notices(results: HomeResults | None) -> list[str]:
@@ -140,9 +174,21 @@ def render_chat(listings: list[Listing], city_id: str, city_name: str) -> None:
         for message in messages:
             _show_message(message)
     # Inside a container, the box stays here instead of moving to the bottom of the page.
+    questions_left = MAX_QUESTIONS - st.session_state.get("questions_asked", 0)
     question = st.container().chat_input(
-        _EXAMPLES[agent], max_chars=MAX_QUESTION_LENGTH, key=f"question_{agent.lower()}"
+        _EXAMPLES[agent] if questions_left > 0 else "No questions left for this visit",
+        max_chars=MAX_QUESTION_LENGTH,
+        key=f"question_{agent.lower()}",
+        disabled=questions_left <= 0,
     )
+    if questions_left <= 0:
+        st.info(
+            f"You've asked {MAX_QUESTIONS} questions, which is the limit for one visit. It keeps "
+            f"the free AI quota available for everyone. {_FILTERS_WORK}"
+        )
+    elif questions_left < MAX_QUESTIONS:
+        plural = "" if questions_left == 1 else "s"
+        st.caption(f"{questions_left} question{plural} left for this visit.")
     st.caption(f"{_NOTES[agent]} {_PRIVACY}")
     if question and question.strip():
         earlier = list(messages)

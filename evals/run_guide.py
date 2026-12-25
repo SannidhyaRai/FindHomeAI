@@ -6,6 +6,7 @@ It takes about five minutes, because the free tier allows 15 calls a minute.
 
 If Gemini was too busy for some questions, add --retry-failed to run only those again.
 Don't use it after changing Guide, because it keeps the earlier answers.
+Add --backup to measure the backup model instead.
 """
 
 import json
@@ -16,19 +17,21 @@ from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from langchain_core.rate_limiters import InMemoryRateLimiter
 from pydantic import BaseModel, Field
 
-from agents.common import AgentError, ChatTurn, make_model
+from agents.common import ChatTurn
+from agents.gemini import AgentError
 from agents.guide import GuideAnswer, ask_guide
-from config.settings import CHAT_MODEL, DEFAULT_CITY
+from config.settings import BACKUP_MODEL, CHAT_MODEL, DEFAULT_CITY
 from data.loader import load_sample_listings
+from evals.models import agent_model, limited, new_gemini, results_file
 from rag.guides import GuideSection, load_guides
 from rag.search import load_search_index
 
 CASES = Path(__file__).with_name("guide_cases.json")
-RESULTS = Path(__file__).with_name("guide_results.json")
-JUDGE_MODEL = "gemini-3.1-flash-lite"  # Not the model that wrote the answers
+RESULTS = results_file("guide")
+# Never the model that wrote the answers
+JUDGE_MODEL = CHAT_MODEL if agent_model() == BACKUP_MODEL else BACKUP_MODEL
 
 _JUDGE_PROMPT = """Check whether an answer is supported by its sources. Use only the sources, not what you know.
 
@@ -66,17 +69,10 @@ def find_unsupported(
     return [item.claim for item in judge.invoke(prompt).claims if not item.supported]
 
 
-def limited(name: str):
-    model = make_model(name)
-    model.rate_limiter = InMemoryRateLimiter(requests_per_second=0.22, max_bucket_size=1)
-    return model
-
-
 def main() -> None:
     cases = json.loads(CASES.read_text(encoding="utf-8"))
     sections = load_guides()
     index = load_search_index(load_sample_listings(DEFAULT_CITY), sections)
-    model = limited(CHAT_MODEL)
     judge_model = limited(JUDGE_MODEL)
     judge_model.timeout, judge_model.max_retries = 90, 3
     judge = judge_model.with_structured_output(Verdict)
@@ -84,9 +80,9 @@ def main() -> None:
     def ask(case: dict) -> GuideAnswer:
         history = []
         if "after" in case:
-            first = ask_guide(case["after"], index, model=model)
+            first = ask_guide(case["after"], index, gemini=new_gemini())
             history = [ChatTurn("user", case["after"]), ChatTurn("assistant", first.text)]
-        return ask_guide(case["question"], index, history, model=model)
+        return ask_guide(case["question"], index, history, new_gemini())
 
     earlier = {}
     if "--retry-failed" in sys.argv:
@@ -147,7 +143,7 @@ def main() -> None:
         return round(len(rows_that_pass) / max(len(out_of), 1), 3)
 
     report = {
-        "model": CHAT_MODEL,
+        "model": agent_model(),
         "judge": JUDGE_MODEL,
         "covered_questions": len(covered),
         "uncovered_questions": len(not_covered),

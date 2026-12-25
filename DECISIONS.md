@@ -93,3 +93,13 @@ If a decision changes, mark the old entry as replaced and add a new one, so the 
 - **Why:** A wrong tax rate or legal rule could cost a buyer real money. Code checks are free and instant, while a second AI would use more quota on every question. We use a second AI only when testing.
 - **Downside:** Code catches missing sources and made-up figures, but not a rule that is reworded wrongly. Guide also can't work out amounts, such as 2% of ₹80 lakh.
 - **Look at this again if:** testing finds wrong answers that pass the checks, or Finance (Phase 6) can do the sums for Guide.
+
+## 10. Use a second free model as the backup
+
+**Date:** 2026-12-25 | **Status:** Accepted
+
+- **Options:** show an error when Gemini is busy, retry the same model, or switch to another model
+- **Chose:** switch to `gemini-3.1-flash-lite`, and skip a failed model for 30 seconds, or an hour if its daily quota is used up
+- **Why:** Google's free service was sometimes too busy, both in our tests and in real use. Another model has its own free quota, so it also helps when the first one runs out. Retrying the same busy model wastes calls.
+- **Downside:** Answers can differ between models, so both have to pass the same tests. Search has no backup, because embeddings from different models can't be compared. If it fails, Scout sorts by price and Guide can't answer.
+- **Look at this again if:** the backup stops meeting the targets, or Google changes the free limits.

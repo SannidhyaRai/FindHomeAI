@@ -2,6 +2,7 @@
 
 This calls Gemini about 80 times, so run it by hand: python -m evals.run_scout
 It takes about six minutes, because the free tier allows 15 calls a minute.
+Add --backup to measure the backup model instead.
 """
 
 import json
@@ -10,20 +11,19 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from langchain_core.rate_limiters import InMemoryRateLimiter
-
-from agents.common import AgentError, ChatTurn, make_model
+from agents.common import ChatTurn
+from agents.gemini import AgentError
 from agents.scout import ScoutAnswer, ask_scout
 from agents.tools.homes import HomeResults, outside_request
-from config.settings import CHAT_MODEL, CITIES, DEFAULT_CITY, LAKH
+from config.settings import CITIES, DEFAULT_CITY, LAKH
 from data.listing import Possession, PropertyType
 from data.loader import load_sample_listings
+from evals.models import agent_model, new_gemini, results_file
 from rag.guides import load_guides
 from rag.search import load_search_index
 from utils.filters import ListingFilters, matches
 
 CASES = Path(__file__).with_name("scout_cases.json")
-RESULTS = Path(__file__).with_name("scout_results.json")
 FILTER_TARGET = 0.9
 _PRICE = re.compile(r"₹\s?([\d.,]+)\s*(crore|lakh|cr|l)\b", re.IGNORECASE)
 
@@ -96,11 +96,16 @@ def main() -> None:
     cases = json.loads(CASES.read_text(encoding="utf-8"))
     listings = load_sample_listings(DEFAULT_CITY)
     index = load_search_index(listings, load_guides())
-    model = make_model()
-    model.rate_limiter = InMemoryRateLimiter(requests_per_second=0.22, max_bucket_size=1)
 
     def ask(question: str, **context) -> ScoutAnswer:
-        return ask_scout(question, listings, index, CITIES[DEFAULT_CITY]["name"], model=model, **context)
+        return ask_scout(
+            question,
+            listings,
+            index,
+            CITIES[DEFAULT_CITY]["name"],
+            gemini=new_gemini(),
+            **context,
+        )
 
     def run(case: dict) -> dict:
         row = {"question": case["question"], "new": case.get("new", False)}
@@ -142,7 +147,7 @@ def main() -> None:
 
     widen = [row for row in done if row["should_widen"]]
     report = {
-        "model": CHAT_MODEL,
+        "model": agent_model(),
         "questions": len(cases),
         "could_not_run": len(rows) - len(done),
         "right_filters": share("filter_problems"),
@@ -156,7 +161,7 @@ def main() -> None:
         "most_ai_calls": max((row["ai_calls"] for row in done), default=0),
         "minutes": round((time.monotonic() - started) / 60, 1),
     }
-    RESULTS.write_text(
+    results_file("scout").write_text(
         json.dumps(report | {"answers": rows}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     print(json.dumps(report, indent=2))

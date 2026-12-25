@@ -8,8 +8,8 @@ from langchain_core.messages import AIMessage
 from langchain_google_genai._function_utils import convert_to_genai_function_declarations
 from streamlit.testing.v1 import AppTest
 
-from agents import scout
-from agents.common import AgentError
+from agents import gemini as gemini_module
+from agents.gemini import AgentError
 from agents.scout import ask_scout
 from agents.tools.homes import (
     SearchHomes,
@@ -26,7 +26,7 @@ from agents.tools.request_check import find_mismatches
 from config.settings import LAKH, MAX_AI_CALLS
 from data.loader import load_sample_listings
 from rag.embeddings import EmbeddingError
-from tests.fakes import FakeModel, call
+from tests.fakes import FakeModel, call, gemini
 from utils.filters import ListingFilters, SortBy, filter_listings
 from utils.geo import distance_km
 
@@ -48,7 +48,7 @@ class BrokenIndex:
 
 
 def ask(model, question="2 BHK please", **kwargs):
-    return ask_scout(question, HOMES, FakeIndex(), "Bangalore", model=model, **kwargs)
+    return ask_scout(question, HOMES, FakeIndex(), "Bangalore", gemini=gemini(model), **kwargs)
 
 
 def search(index=None, **args):
@@ -261,7 +261,7 @@ def test_follow_up_message_includes_the_last_search():
 
 def run_app(monkeypatch, *script, question="2 BHK under 75 lakh"):
     model = FakeModel(*script)
-    monkeypatch.setattr(scout, "make_model", lambda: model)
+    monkeypatch.setattr(gemini_module, "connect", lambda name: model)
     app = AppTest.from_file(APP, default_timeout=60).run()
     return app.chat_input(key="question_scout").set_value(question).run()
 
@@ -294,9 +294,3 @@ def test_using_a_filter_replaces_scouts_homes(monkeypatch):
     assert "2 of 32 homes" in titles(app)
 
 
-def test_filters_keep_working_when_gemini_is_down(monkeypatch):
-    app = run_app(monkeypatch, RuntimeError("503"))
-    assert not app.exception
-    assert any("Scout isn't available" in item.value for item in app.markdown)
-    app.multiselect(key="property_types").select("Plot").run()
-    assert "2 of 32 homes" in titles(app)

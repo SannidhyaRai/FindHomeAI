@@ -6,7 +6,7 @@
 
 An agentic RAG app to help people in India find and evaluate homes. You describe what you want in plain language, and a team of AI agents searches listings, checks the neighbourhood and looks at the finances.
 
-> **Status: early build.** The first version is live: sample Bangalore homes with filters, property cards and a map. The AI agents aren't built yet. See [PLAN.md](PLAN.md) for progress.
+> **Status: in progress.** Two of the five planned agents work: **Scout** finds homes from a request in plain language, and **Guide** answers home-buying questions with sources. They run on sample Bangalore homes. See [PLAN.md](PLAN.md) for what's next.
 
 ## Run it locally
 
@@ -20,9 +20,36 @@ venv\Scripts\python -m pip install -r requirements-dev.txt
 venv\Scripts\python -m streamlit run app.py
 ```
 
+The filters and map work straight away. To use the agents, copy `.env.example` to `.env` and add a free [Gemini API key](https://aistudio.google.com/apikey).
+
 To run the tests: `venv\Scripts\python -m pytest`
 
-## What it will do
+## What works today
+
+- **Scout** turns *"2 BHK under ₹75 lakh, somewhere quiet"* into a search. If too few homes fit, it widens the search a little and says exactly what it changed.
+- **Guide** answers questions about RERA, home loans, taxes and registration from 8 short guides based on official sources. If they don't cover something, it says so.
+- **Filters, cards and a map**, which keep working when the AI doesn't.
+
+### How the answers are kept honest
+
+- Code compares Scout's search with the BHK, prices and localities the user typed, and reports every change it makes.
+- Guide's answers must cite a guide section, and figures that aren't in the cited sections or the question are rejected.
+- If the main AI model is busy, a backup takes over. Each question can use at most 4 AI calls.
+
+### Test results
+
+| Check | Target | Main model | Backup model |
+|---|---|---|---|
+| Scout picks the right filters (34 questions) | 90% | 100% | 97% |
+| Scout never breaks a limit without saying so | 100% | 100% | 100% |
+| Guide's answers are supported by its sources (15 questions) | 90% | 100% | 100% |
+| Guide declines what its guides don't cover (10 questions) | 100% | 100% | 100% |
+
+Search finds the right guide section in its top 3 results for all 22 test questions (target 90%).
+
+These are small test sets that we wrote ourselves, and the agents were improved using the same questions, so expect lower scores on new ones. The questions, answers and scoring scripts are in [evals/](evals/).
+
+## What it will do when finished
 
 - Find homes from requests like *"3BHK under ₹1 crore in Whitefield with good schools"*
 - Score neighbourhoods using OpenStreetMap data
@@ -49,15 +76,15 @@ flowchart TD
 
 The Coordinator calls only the agents a question needs, and can send work back if the results aren't good enough. Agents decide which tools to use, but all calculations are done in tested code, not by the AI.
 
-## Planned tech stack
+## Tech stack
 
 | Part | Technology |
 |---|---|
 | App | Python, Streamlit |
 | Agents | LangGraph, Google Gemini |
 | Search | ChromaDB |
-| Maps and places | Folium, OpenStreetMap |
-| User data | SQLite locally, Postgres in the live app |
+| Maps | Folium, OpenStreetMap |
+| User data (planned) | SQLite locally, Postgres in the live app |
 | Tests | pytest, GitHub Actions |
 
 The whole project is designed to run on free tiers.

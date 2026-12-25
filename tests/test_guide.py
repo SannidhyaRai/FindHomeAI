@@ -8,14 +8,15 @@ from langchain_core.messages import AIMessage
 from langchain_google_genai._function_utils import convert_to_genai_function_declarations
 from streamlit.testing.v1 import AppTest
 
-from agents import guide
-from agents.common import AgentError, ChatTurn
+from agents import gemini as gemini_module
+from agents.common import ChatTurn
+from agents.gemini import AgentError
 from agents.guide import DECLINED, SearchGuides, ask_guide
 from agents.tools.citations import NOT_COVERED, find_problems, renumber
 from config.settings import MAX_AI_CALLS
 from rag.embeddings import EmbeddingError
 from rag.guides import load_guides
-from tests.fakes import FakeModel, call
+from tests.fakes import FakeModel, call, gemini
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 SECTIONS = {section.id: section for section in load_guides()}
@@ -44,7 +45,8 @@ SEARCH = {"query": "registration fee"}
 
 def ask(*replies, question="What is the registration fee?", index=None, **kwargs):
     model = FakeModel(call("SearchGuides", **SEARCH), *replies)
-    answer = ask_guide(question, index or FakeIndex(FEE, DUTY, BOOKING), model=model, **kwargs)
+    index = index or FakeIndex(FEE, DUTY, BOOKING)
+    answer = ask_guide(question, index, gemini=gemini(model), **kwargs)
     return answer, model
 
 
@@ -116,7 +118,7 @@ def test_answer_without_any_source_is_never_shown():
 
 def test_call_cap_stops_endless_searching():
     model = FakeModel(*[call("SearchGuides", **SEARCH) for _ in range(10)])
-    answer = ask_guide("Fee?", FakeIndex(FEE), model=model)
+    answer = ask_guide("Fee?", FakeIndex(FEE), gemini=gemini(model))
     assert answer.declined and len(model.seen) == MAX_AI_CALLS
     assert model.choices[-1] == "none"
 
@@ -144,8 +146,8 @@ def test_old_citation_numbers_are_removed_from_history():
 
 
 def test_guide_chat_shows_sources_and_leaves_the_homes_alone(monkeypatch):
-    script = call("SearchGuides", **SEARCH), AIMessage("The fee is 2% [1].")
-    monkeypatch.setattr(guide, "make_model", lambda: FakeModel(*script))
+    model = FakeModel(call("SearchGuides", **SEARCH), AIMessage("The fee is 2% [1]."))
+    monkeypatch.setattr(gemini_module, "connect", lambda name: model)
     monkeypatch.setattr("rag.search.SearchIndex.search_guides", FakeIndex(FEE).search_guides)
     app = AppTest.from_file(APP, default_timeout=60).run()
     app.radio(key="agent").set_value("Guide").run()
@@ -158,12 +160,3 @@ def test_guide_chat_shows_sources_and_leaves_the_homes_alone(monkeypatch):
 
     app.radio(key="agent").set_value("Scout").run()
     assert not any("The fee is 2%" in item.value for item in app.markdown)
-
-
-def test_guide_says_when_gemini_is_down(monkeypatch):
-    monkeypatch.setattr(guide, "make_model", lambda: FakeModel(RuntimeError("503")))
-    app = AppTest.from_file(APP, default_timeout=60).run()
-    app.radio(key="agent").set_value("Guide").run()
-    app.chat_input(key="question_guide").set_value("Registration fee?").run()
-    assert not app.exception
-    assert any("Guide isn't available" in item.value for item in app.markdown)

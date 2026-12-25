@@ -1,8 +1,17 @@
 from datetime import date
 
 import pytest
+import streamlit as st
 
+from agents.gemini import RESTING
 from data.listing import Listing
+
+
+@pytest.fixture(autouse=True)
+def forget_everything():
+    """Saved answers and resting models would otherwise leak from one test to the next."""
+    RESTING.clear()
+    st.cache_resource.clear()
 
 
 @pytest.fixture

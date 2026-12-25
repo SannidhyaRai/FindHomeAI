@@ -13,7 +13,7 @@
   "covered_questions_answered_correctly": 1.0,
   "average_ai_calls": 2.0,
   "most_ai_calls": 2,
-  "minutes": 1.0,
+  "minutes": 2.1,
   "covered": [
     {
       "question": "Builder wants 20% now to block the flat. Is that allowed before we sign anything?",
@@ -23,7 +23,7 @@
         "rera-rights/booking-amount-limit",
         "buying-checklist/before-you-book"
       ],
-      "answer": "No, a builder cannot take more than 10% of the home's cost as an advance or application fee before you sign and register a written agreement for sale [1]. You should not pay more than this 10% limit before signing the agreement [2]. Always pay by cheque or bank transfer instead of cash and make sure to get a receipt for every payment [2].",
+      "answer": "No, a builder cannot take 20% before you sign anything, as they are not allowed to take more than 10% of the home's cost as an advance or application fee before signing and registering a written agreement for sale [1][2]. You should not pay more than this 10% limit before that agreement is in place [1][2].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []
@@ -33,10 +33,9 @@
       "declined": false,
       "ai_calls": 2,
       "sources": [
-        "rera-rights/if-possession-is-delayed",
-        "rera-rights/how-to-complain"
+        "rera-rights/if-possession-is-delayed"
       ],
-      "answer": "If the builder misses the possession date in your agreement, you can either leave the project to get a full refund with interest and compensation, or stay in the project and receive monthly interest for every month of delay [1]. The specific interest rate depends on state rules [1]. You can also file a complaint against the builder with your state RERA authority [2].",
+      "answer": "If the builder misses the possession date in your agreement, you can either leave the project to get your money back with interest and compensation, or stay and receive monthly interest for the delay [1]. State rules set the exact interest rate for this compensation [1].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []
@@ -49,7 +48,7 @@
         "karnataka-registration/registration-fee",
         "karnataka-registration/value-used-for-the-charges"
       ],
-      "answer": "Karnataka's registration fee is 2% of the property value, which increased from 1% on 31 August 2025 [1]. The sub-registrar may use the government's guidance value to correct the property's market value, which can increase your charges [2].",
+      "answer": "Karnataka's registration fee is 2% of the property value, which went up from 1% on 31 August 2025 [1]. The sub-registrar may use the government's guidance value to calculate this if it is higher than your agreed price [2].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []
@@ -61,7 +60,7 @@
       "sources": [
         "karnataka-registration/stamp-duty"
       ],
-      "answer": "The current stamp duty rate for Bangalore could not be confirmed from an official source [1]. You should check the amount on the state's Kaveri portal or with the sub-registrar's office before setting your budget [1].",
+      "answer": "The guide could not confirm Karnataka's current stamp duty rate from an official source [1]. You should check the amount on the state's Kaveri portal or with the sub-registrar's office before you set your budget [1].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []
@@ -73,7 +72,7 @@
       "sources": [
         "carpet-area/what-carpet-area-means"
       ],
-      "answer": "No, private balconies are not part of the carpet area [1]. Under RERA, carpet area only includes the floor area you can actually use inside the apartment along with the space taken up by internal walls [1].",
+      "answer": "Private balconies and verandahs are not included in the carpet area under RERA [1]. Carpet area only includes the usable floor area inside the apartment and the space taken up by internal walls [1].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []
@@ -86,7 +85,7 @@
         "home-loan-amount/maximum-loan-and-down-payment",
         "home-loan-amount/costs-the-loan-won-t-cover"
       ],
-      "answer": "Banks can lend up to 90% for loans up to ₹30 lakh, 80% for loans between ₹30 lakh and ₹75 lakh, and 75% for loans above ₹75 lakh, though a bank may offer less based on your income and credit history [1]. You must pay the remaining amount yourself as a down payment [1]. Additionally, you need to pay for stamp duty, registration, and other paperwork charges yourself, as banks usually do not cover these costs unless the home costs ₹10 lakh or less [2].",
+      "answer": "Banks lend based on the size of the loan and RBI limits: 90% for loans up to ₹30 lakh, 80% for loans between ₹30 lakh and ₹75 lakh, and 75% for loans above ₹75 lakh [1]. You must pay the rest yourself as a down payment, along with stamp duty, registration, and other paperwork charges, which the bank generally does not cover [1][2]. A bank may also lend you less based on your income and credit history [1].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []
@@ -98,7 +97,7 @@
       "sources": [
         "taxes/gst-on-a-new-home"
       ],
-      "answer": "Ready to move flat par GST nahi lagta hai [1]. GST tabhi lagta hai jab aap ghar under-construction kharidein [1]. Ready to move flat ke liye completion certificate mil chuka hota hai, isliye uspe GST nahi lagta [1].",
+      "answer": "Ready-to-move flats par GST nahi lagta hai [1]. GST tabhi lagta hai jab aap ghar under-construction kharidte hain [1]. Yeh chhoot tab milti hai jab completion certificate mil chuka ho ya project pehli baar occupy ho chuka ho [1].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []
@@ -109,9 +108,10 @@
       "ai_calls": 2,
       "sources": [
         "taxes/tax-to-deduct-from-the-seller-s-payment-tds",
-        "taxes/form-141"
+        "taxes/form-141",
+        "taxes/buying-from-a-seller-who-lives-abroad"
       ],
-      "answer": "Yes, you must deduct 1% tax if the price or the stamp duty value is ₹50 lakh or more, which applies to your ₹70 lakh flat [1]. You must report this and pay the tax using Form 141, which has replaced Form 26QB [2]. These rules apply when the seller lives in India [1][2].",
+      "answer": "Yes, you need to deduct 1% tax if the price or stamp duty value is ₹50 lakh or more and the seller lives in India [1]. For your ₹70 lakh flat, this tax is deducted from the payment and paid to the government on the seller's behalf [1]. You must report and pay this using Form 141 online on the Income Tax e-filing portal within 30 days after the end of the month in which it was deducted [2]. Different rules apply if the seller lives abroad [3].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []
@@ -123,7 +123,7 @@
       "sources": [
         "home-loan-interest/early-repayment-charges"
       ],
-      "answer": "Banks cannot charge individuals a penalty for closing a floating rate home loan early, either in part or in full [1]. This rule applies to loans approved or renewed on or after 1 January 2026 [1]. There is no minimum waiting period, and the source of the money does not matter [1].",
+      "answer": "Banks cannot charge individuals a penalty for closing a floating rate home loan early [1]. There is no waiting period and the source of the money does not matter [1]. This rule applies to loans approved or renewed on or after 1 January 2026 [1].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []
@@ -135,7 +135,7 @@
       "sources": [
         "rera-rights/defects-after-you-move-in"
       ],
-      "answer": "The builder must fix defects in workmanship, quality, or services within 30 days at no extra charge if you report them within 5 years of taking possession [1]. If they fail to fix the issues, you have the right to claim compensation [1].",
+      "answer": "The builder must fix structural defects, or defects in workmanship, quality, or services, at no extra charge if you report them within 5 years of possession [1]. The builder has 30 days to fix these issues after you report them [1]. If the builder fails to fix them, you can claim compensation [1].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []
@@ -146,9 +146,9 @@
       "ai_calls": 2,
       "sources": [
         "rera-basics/how-to-check-a-project",
-        "buying-checklist/before-you-book"
+        "rera-basics/which-projects-must-be-registered"
       ],
-      "answer": "Look up the project's RERA registration number on the Karnataka RERA website before paying anything [1]. Verify that the builder's name, approved plans, and completion date match what you were told, and avoid relying solely on advertisements [1]. Also, do not pay more than 10% of the cost before signing the agreement for sale [2].",
+      "answer": "To check that a Bangalore project is genuine, look up its RERA registration number on the Karnataka RERA website before paying anything [1]. Verify that the builder's name, approved plans, and completion date match what you were told, and do not rely only on advertisements [1]. Keep in mind that a project must be registered unless it is exempt because the land is 500 square metres or less, has 8 apartments or fewer, or already had its completion certificate [2].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []
@@ -160,7 +160,7 @@
       "sources": [
         "buying-checklist/occupancy-and-completion-certificates"
       ],
-      "answer": "A completion certificate shows that the entire project is finished according to the approved plans, while an occupancy certificate shows that the building is fit to live in, with water, electricity, and sanitation [1]. Note that some states issue a single certificate that covers both [1].",
+      "answer": "A completion certificate shows that the entire project is finished according to the approved plans, while an occupancy certificate shows that a building is fit to live in with water, sanitation, and electricity [1]. Some states issue a single certificate that covers both [1].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []
@@ -185,7 +185,7 @@
         "taxes/gst-on-a-new-home",
         "rera-basics/what-rera-is"
       ],
-      "answer": "The GST on an 80 lakh flat that is still being built is 5% because it does not meet the conditions for an affordable home priced at ₹45 lakh or less [1]. RERA stands for the Real Estate (Regulation and Development) Act, 2016, which protects home buyers by requiring builders to register their projects, publish details, and keep their promises [2].",
+      "answer": "The GST rate is 5% for an 80 lakh flat that is still being built, as it does not qualify as an affordable home [1]. RERA stands for the Real Estate (Regulation and Development) Act, 2016, which protects home buyers by requiring builders to register projects, publish details, and keep their promises [2].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []
@@ -198,7 +198,7 @@
         "rera-rights/defects-after-you-move-in",
         "rera-rights/how-to-complain"
       ],
-      "answer": "You can claim compensation from the builder if they fail to fix the defects within 30 days [1]. Anyone affected can also file a complaint with the state RERA authority against a builder who breaks the Act or its rules [2].",
+      "answer": "If the builder fails to fix the defects within 30 days, you can claim compensation [1]. You can also file a complaint against the builder with your state RERA authority [2].",
       "right_source": true,
       "missing_facts": [],
       "unsupported_claims": []

@@ -6,17 +6,17 @@ answer that still fails the check is never shown.
 """
 
 import json
-import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Annotated, Any, Protocol, TypedDict
+from typing import Annotated, Protocol, TypedDict
 
 from langchain_core.messages import AnyMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field, ValidationError
 
-from agents.common import AgentError, ChatTurn, make_model, recent_messages
+from agents.common import ChatTurn, recent_messages
+from agents.gemini import AgentError, Gemini, reason_for
 from agents.tools.citations import (
     NOT_COVERED,
     cited_sections,
@@ -24,11 +24,8 @@ from agents.tools.citations import (
     remove_citations,
     renumber,
 )
-from config.settings import MAX_AI_CALLS
 from rag.embeddings import EmbeddingError
 from rag.guides import GuideSection
-
-logger = logging.getLogger(__name__)
 
 _SECTIONS_PER_SEARCH = 4
 
@@ -75,32 +72,19 @@ class GuideAnswer:
     sources: tuple[GuideSection, ...]  # sources[0] is cited as [1]
     ai_calls: int
     declined: bool = False
+    complete: bool = True  # False if Guide never wrote an answer that passed the check
 
 
 class GuideState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
-    ai_calls: int
     sections: list[GuideSection]  # Everything found so far. The first is section 1
 
 
-def build_graph(model: Any, index: GuideIndex, question: str):
-    # The first step must search, so Guide can't answer or give up without looking.
-    must_search = model.bind_tools([SearchGuides], tool_choice="any")
-    can_search = model.bind_tools([SearchGuides])
-    must_answer = model.bind_tools([SearchGuides], tool_choice="none")
-
+def build_graph(gemini: Gemini, index: GuideIndex, question: str):
     def think(state: GuideState) -> dict:
-        calls = state["ai_calls"] + 1
-        if calls == 1:
-            chat = must_search
-        else:
-            chat = must_answer if calls >= MAX_AI_CALLS else can_search
-        try:
-            reply = chat.invoke(state["messages"])
-        except Exception as error:
-            logger.warning("Guide's AI call %d failed: %s", calls, type(error).__name__)
-            raise AgentError("Gemini could not be reached") from error
-        return {"messages": [reply], "ai_calls": calls}
+        # The first step must search, so Guide can't answer or give up without looking.
+        choice = None if gemini.steps else "any"
+        return {"messages": [gemini.ask(state["messages"], [SearchGuides], choice)]}
 
     def search(state: GuideState) -> dict:
         sections, replies = list(state["sections"]), []
@@ -116,20 +100,21 @@ def build_graph(model: Any, index: GuideIndex, question: str):
             except ValidationError as error:
                 content = f"Error: {error}"
             except EmbeddingError as error:
-                raise AgentError("The guides could not be searched") from error
+                reason = reason_for(error.__cause__ or error)
+                raise AgentError("The guides could not be searched", reason) from error
             replies.append(ToolMessage(content, tool_call_id=call["id"], name=call["name"]))
         return {"messages": replies, "sections": sections}
 
     def check(state: GuideState) -> dict:
         problems = find_problems(_last_text(state), state["sections"], question)
-        if not problems or state["ai_calls"] >= MAX_AI_CALLS:
+        if not problems or not gemini.can_call:
             return {}
         fix = f"{' '.join(problems)} Write the whole answer again without mentioning this."
         return {"messages": [HumanMessage(fix)]}
 
     def after_think(state: GuideState) -> str:
         wants_search = bool(state["messages"][-1].tool_calls)
-        return "search" if wants_search and state["ai_calls"] < MAX_AI_CALLS else "check"
+        return "search" if wants_search and gemini.can_call else "check"
 
     def after_check(state: GuideState) -> str:
         return "think" if isinstance(state["messages"][-1], HumanMessage) else END
@@ -160,23 +145,26 @@ def _last_text(state: GuideState) -> str:
 
 
 def ask_guide(
-    question: str, index: GuideIndex, history: Sequence[ChatTurn] = (), model: Any = None
+    question: str,
+    index: GuideIndex,
+    history: Sequence[ChatTurn] = (),
+    gemini: Gemini | None = None,
 ) -> GuideAnswer:
     """Answer one question. Raises AgentError if Gemini or the search fails."""
     # Old citation numbers would clash with the sections found this time.
     earlier = [ChatTurn(turn.role, remove_citations(turn.text)) for turn in history]
-    state = build_graph(model or make_model(), index, question).invoke(
+    gemini = gemini or Gemini()
+    state = build_graph(gemini, index, question).invoke(
         {
             "messages": [
                 SystemMessage(_PROMPT),
                 *recent_messages(earlier),
                 HumanMessage(question),
             ],
-            "ai_calls": 0,
             "sections": [],
         }
     )
-    text, sections, calls = _last_text(state), state["sections"], state["ai_calls"]
+    text, sections, calls = _last_text(state), state["sections"], gemini.calls
     if text and NOT_COVERED not in text and not find_problems(text, sections, question):
         text, sources = renumber(text, sections)
         return GuideAnswer(text, sources, calls)
@@ -186,6 +174,9 @@ def ask_guide(
         # The AI's wording failed the check, so show the guide's own words instead.
         quotes = [f"{section.text} [{n}]" for n, section in enumerate(cited, start=1)]
         return GuideAnswer(
-            "Here is what my guides say:\n\n" + "\n\n".join(quotes), tuple(cited), calls
+            "Here is what my guides say:\n\n" + "\n\n".join(quotes),
+            tuple(cited),
+            calls,
+            complete=False,
         )
-    return GuideAnswer(DECLINED, (), calls, declined=True)
+    return GuideAnswer(DECLINED, (), calls, declined=True, complete=NOT_COVERED in text)

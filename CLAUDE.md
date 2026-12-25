@@ -2,7 +2,7 @@
 
 An agentic RAG app that helps people buy homes in New Delhi, Bangalore, Hyderabad and Noida. Five agents work together: Coordinator, Scout, Area Analyst, Finance and Guide. It is a public portfolio project with a hard ₹0 budget.
 
-**Status:** Phase 1 (sample listings, filters, cards and map) is built and live. Anything marked *(planned)* does not exist yet. Update this file as things are built.
+**Status:** Phase 1 (sample listings, filters, cards and map) and Phase 3 (search, Scout and Guide) are built. Anything marked *(planned)* does not exist yet. Update this file as things are built.
 
 ## Where to look
 
@@ -17,7 +17,7 @@ If they disagree, PLAN.md wins. Before using code or model names from the spec, 
 
 - **App:** Python 3.11+, Streamlit, Pydantic. Live at https://findhome-ai.streamlit.app/ on Streamlit Cloud, which redeploys on every push to `main`
 - **Maps:** Folium with streamlit-folium
-- **Agents:** LangGraph with Gemini (free tier). Scout and Guide are built on the `phase-3` branch; the other three are planned
+- **Agents:** LangGraph with Gemini (free tier). Scout and Guide are built; the other three are planned. All AI calls go through `agents/gemini.py`, which handles the call cap and the backup model
 - **RAG:** Gemini embeddings and ChromaDB (in memory), with separate collections for listings and home-buying documents
 - **Place data** *(planned)*: OpenStreetMap (Overpass and Nominatim)
 - **User data** *(planned)*: SQLite locally, hosted Postgres in the live app
@@ -36,7 +36,7 @@ data/           Listing format, loader and sample data
 rag/            Embeddings, and home and guide search
 evals/          Test questions and scripts that measure AI quality
 ui/components/  Filter panel, property card, map and chat
-utils/          Filtering, formatting, distances and map links
+utils/          Filtering, formatting, distances, saved answers and map links
 tests/          pytest tests
 ```
 
@@ -61,6 +61,8 @@ python -m evals.run_scout   # measure Scout, about 85 AI calls and 7 minutes
 python -m evals.run_guide   # measure Guide, about 75 AI calls and 5 minutes
 ```
 
+Add `--backup` to the last two to measure the backup model.
+
 The four Gemini commands need `GOOGLE_API_KEY` in `.env`. Copy `.env.example` to create it.
 
 `requirements.txt` holds only what the live app needs.
@@ -75,7 +77,8 @@ The four Gemini commands need `GOOGLE_API_KEY` in `.env`. Copy `.env.example` to
 **Code**
 - Keep calculations, scoring and filtering in plain Python functions with tests, separate from Streamlit code. Never ask the AI to do the maths.
 - Agents choose which tools to call. Keep each agent's job and tools separate, as set out in PLAN.md, and test each agent on its own.
-- Every agent run must respect the AI call cap.
+- Every agent run must respect the AI call cap, and failed calls count towards it.
+- Run agents through `run_agent` in `agents/runs.py`, which saves answers and writes logs. Never log what a visitor typed, or the answer.
 - When an agent changes what the user asked for, code must record it and the app must show it. Don't rely on the AI to say so.
 - Convert every data source to the standard listing format. The rest of the app should not depend on where a listing came from.
 - Store prices as whole rupees and areas in square feet. Format them only for display.

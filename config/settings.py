@@ -40,8 +40,12 @@ INDEX_FILE = PROJECT_DIR / "data" / "index" / "embeddings.npz"
 
 # Agents
 CHAT_MODEL = "gemini-3.5-flash-lite"
-MAX_AI_CALLS = 4  # For one question
+BACKUP_MODEL = "gemini-3.1-flash-lite"  # Has its own free quota
+MAX_AI_CALLS = 4  # For one question, including failed calls
 MAX_QUESTION_LENGTH = 500
+MAX_QUESTIONS = 10  # For one visit, so the free quota is shared fairly
+ANSWER_CACHE_SECONDS = 24 * 60 * 60
+ANSWER_CACHE_SIZE = 500
 
 # Scout may widen a search that finds fewer homes than this.
 MIN_MATCHES = 3

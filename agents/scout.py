@@ -5,18 +5,18 @@ the tools it chose. The loop ends when the AI answers or reaches the call cap.
 """
 
 import json
-import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
 from operator import add
-from typing import Annotated, Any, TypedDict
+from typing import Annotated, TypedDict
 
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from pydantic import ValidationError
 
-from agents.common import AgentError, ChatTurn, make_model, recent_messages
+from agents.common import ChatTurn, recent_messages
+from agents.gemini import AgentError, Gemini
 from agents.tools.homes import (
     HomeIndex,
     HomeResults,
@@ -29,10 +29,8 @@ from agents.tools.homes import (
     widen_search,
 )
 from agents.tools.request_check import find_mismatches
-from config.settings import MAX_AI_CALLS, MIN_MATCHES
+from config.settings import MIN_MATCHES
 from data.listing import Listing
-
-logger = logging.getLogger(__name__)
 
 _TOOLS = [SearchHomes, WidenSearch]
 
@@ -63,37 +61,32 @@ class ScoutAnswer:
     results: HomeResults | None  # None when Scout did not search
     ai_calls: int
     tools_used: tuple[str, ...]
+    complete: bool = True  # False if something failed on the way
 
 
 class ScoutState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
-    ai_calls: int
     results: HomeResults | None
     tools_used: Annotated[list[str], add]
 
 
 def build_graph(
-    model: Any,
+    gemini: Gemini,
     listings: Sequence[Listing],
     index: HomeIndex,
     question: str,
     previous: HomeResults | None = None,
 ):
     localities = {listing.locality for listing in listings}
-    with_tools = model.bind_tools(_TOOLS)
-    must_answer = model.bind_tools(_TOOLS, tool_choice="none")
 
     def think(state: ScoutState) -> dict:
-        calls = state["ai_calls"] + 1
-        chat = must_answer if calls >= MAX_AI_CALLS else with_tools
         try:
-            reply = chat.invoke(state["messages"])
-        except Exception as error:
-            logger.warning("Scout's AI call %d failed: %s", calls, type(error).__name__)
+            reply = gemini.ask(state["messages"], _TOOLS)
+        except AgentError:
             if state["results"] is None:
-                raise AgentError("Gemini could not be reached") from error
+                raise
             reply = AIMessage("")  # The search worked, so still show its homes
-        return {"messages": [reply], "ai_calls": calls}
+        return {"messages": [reply]}
 
     def act(state: ScoutState) -> dict:
         results, replies, used = state["results"], [], []
@@ -112,7 +105,7 @@ def build_graph(
 
     def next_step(state: ScoutState) -> str:
         wants_tool = bool(state["messages"][-1].tool_calls)
-        return "act" if wants_tool and state["ai_calls"] < MAX_AI_CALLS else END
+        return "act" if wants_tool and gemini.can_call else END
 
     graph = StateGraph(ScoutState)
     graph.add_node("think", think)
@@ -161,7 +154,7 @@ def ask_scout(
     city: str,
     history: Sequence[ChatTurn] = (),
     previous: HomeResults | None = None,
-    model: Any = None,
+    gemini: Gemini | None = None,
 ) -> ScoutAnswer:
     """Answer one message. Raises AgentError if Gemini fails before any homes are found."""
     prompt = _PROMPT.format(
@@ -170,25 +163,26 @@ def ask_scout(
         min_matches=MIN_MATCHES,
         previous=_describe_previous(previous),
     )
-    state = build_graph(model or make_model(), listings, index, question, previous).invoke(
+    gemini = gemini or Gemini()
+    state = build_graph(gemini, listings, index, question, previous).invoke(
         {
             "messages": [
                 SystemMessage(prompt),
                 *recent_messages(history),
                 HumanMessage(question),
             ],
-            "ai_calls": 0,
             "results": None,
             "tools_used": [],
         }
     )
     results = state["results"]
     text = str(state["messages"][-1].text).strip()
+    complete = bool(text) and (results is None or results.preferences_used)
     if not text:
         if results is None:
             raise AgentError("Gemini gave an empty answer")
         text = _plain_summary(results)
-    return ScoutAnswer(text, results, state["ai_calls"], tuple(state["tools_used"]))
+    return ScoutAnswer(text, results, gemini.calls, tuple(state["tools_used"]), complete)
 
 
 def _describe_previous(previous: HomeResults | None) -> str:
