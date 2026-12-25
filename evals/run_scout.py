@@ -12,7 +12,8 @@ from pathlib import Path
 
 from langchain_core.rate_limiters import InMemoryRateLimiter
 
-from agents.scout import ChatTurn, ScoutAnswer, ScoutError, ask_scout, make_model
+from agents.common import AgentError, ChatTurn, make_model
+from agents.scout import ScoutAnswer, ask_scout
 from agents.tools.homes import HomeResults, outside_request
 from config.settings import CHAT_MODEL, CITIES, DEFAULT_CITY, LAKH
 from data.listing import Possession, PropertyType
@@ -112,7 +113,7 @@ def main() -> None:
                     "previous": first.results,
                 }
             answer = ask(case["question"], **context)
-        except ScoutError as error:
+        except AgentError as error:
             return row | {"error": f"{error}: {error.__cause__!r:.200}"}
         results = answer.results
         return row | {

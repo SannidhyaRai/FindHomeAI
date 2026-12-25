@@ -7,7 +7,7 @@ This is the current plan. It builds on two reference documents:
 
 Where they disagree with this file, this file wins.
 
-**Status:** Phases 1 and 2 finished. Phase 3 in progress on the `phase-3` branch: search (3A) and Scout (3B) are built, Guide (3C) is next.
+**Status:** Phases 1 and 2 finished. Phase 3 in progress on the `phase-3` branch: search (3A), Scout (3B) and Guide (3C) are built. Safety and release (3D) is next.
 
 ## Decisions
 
@@ -91,23 +91,23 @@ No AI, API key or database.
 - [x] Build the Scout agent: turn plain-language requests into filters, search, rank matches and explain them
 - [x] Let Scout widen a search that finds too few matches, and tell the user
 - [x] Write home-buying guides in our own words from official sources, and load them into their own collection
-- [ ] Build the Guide agent, with sources shown in every answer
-- [ ] Add a chat box, with a simple way to reach Scout or Guide until the Coordinator exists
+- [x] Build the Guide agent, with sources shown in every answer
+- [x] Add a chat box, with a simple way to reach Scout or Guide until the Coordinator exists
 - [ ] Add caching, retries and a filters-only fallback
 - [ ] Log each agent run: steps, AI calls, time taken and errors, without personal details or secrets
-- [ ] Build an AI test set of about 25 search queries, plus Guide questions with known answers
-- [ ] Write a script that scores filter accuracy, search quality and whether Guide's sources support its answers. Run it by hand, not on every push, to save quota
-- [ ] Set target scores before the first full run, and save the results in the repo
+- [x] Build an AI test set of about 25 search queries, plus Guide questions with known answers
+- [x] Write a script that scores filter accuracy, search quality and whether Guide's sources support its answers. Run it by hand, not on every push, to save quota
+- [x] Set target scores before the first full run, and save the results in the repo
 
 | Check | Target | Result |
 |---|---|---|
 | Scout picks the right filters | 90% | 100% (34 questions). First run: 81% |
 | Scout never breaks a limit without saying so | 100% | 100%. First run: 88% |
 | The right guide section is in the top 3 results | 90% | 100% (22 questions) |
-| Guide's answers are supported by its sources | 90% | |
-| Guide declines questions its documents don't cover | 100% | |
+| Guide's answers are supported by its sources | 90% | 100% (15 questions, judged by a second AI model) |
+| Guide declines questions its documents don't cover | 100% | 100% (10 questions) |
 
-These are single runs on small test sets we wrote ourselves, and Scout was improved using the same questions, so expect lower scores on new ones. The AI's answers also vary between runs.
+These are single runs on small test sets we wrote ourselves, and both agents were improved using the same questions, so expect lower scores on new ones. The AI's answers also vary between runs.
 
 **Done when:** the AI test set meets its target scores, Guide's test answers match their cited sources, Guide says so when its documents don't cover a question, and running out of quota doesn't break the app.
 

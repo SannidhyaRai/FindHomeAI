@@ -17,7 +17,7 @@ If they disagree, PLAN.md wins. Before using code or model names from the spec, 
 
 - **App:** Python 3.11+, Streamlit, Pydantic. Live at https://findhome-ai.streamlit.app/ on Streamlit Cloud, which redeploys on every push to `main`
 - **Maps:** Folium with streamlit-folium
-- **Agents:** LangGraph with Gemini (free tier). Scout is built on the `phase-3` branch; the other four are planned
+- **Agents:** LangGraph with Gemini (free tier). Scout and Guide are built on the `phase-3` branch; the other three are planned
 - **RAG:** Gemini embeddings and ChromaDB (in memory), with separate collections for listings and home-buying documents
 - **Place data** *(planned)*: OpenStreetMap (Overpass and Nominatim)
 - **User data** *(planned)*: SQLite locally, hosted Postgres in the live app
@@ -27,7 +27,7 @@ If they disagree, PLAN.md wins. Before using code or model names from the spec, 
 
 ```
 app.py          Streamlit entry point
-agents/         The agents. Only Scout so far
+agents/         The agents (Scout and Guide so far) and what they share
   tools/        Functions the agents can call, and checks on how they use them
 config/         Settings and constants
 data/           Listing format, loader and sample data
@@ -35,7 +35,7 @@ data/           Listing format, loader and sample data
   index/        Saved embeddings (generated, don't edit)
 rag/            Embeddings, and home and guide search
 evals/          Test questions and scripts that measure AI quality
-ui/components/  Filter panel, property card, map and Scout chat
+ui/components/  Filter panel, property card, map and chat
 utils/          Filtering, formatting, distances and map links
 tests/          pytest tests
 ```
@@ -58,9 +58,10 @@ pytest
 python -m rag.build_index   # after changing listings or guides (calls Gemini)
 python -m evals.run_search  # measure search quality (calls Gemini)
 python -m evals.run_scout   # measure Scout, about 85 AI calls and 7 minutes
+python -m evals.run_guide   # measure Guide, about 75 AI calls and 5 minutes
 ```
 
-The three Gemini commands need `GOOGLE_API_KEY` in `.env`. Copy `.env.example` to create it.
+The four Gemini commands need `GOOGLE_API_KEY` in `.env`. Copy `.env.example` to create it.
 
 `requirements.txt` holds only what the live app needs.
 
@@ -83,7 +84,7 @@ The three Gemini commands need `GOOGLE_API_KEY` in `.env`. Copy `.env.example` t
 **Data and safety**
 - The repo is public. Never commit secrets, user data, or datasets and documents whose licence forbids republishing.
 - Show "Not available" for missing data. Never invent it.
-- Guide's answers must cite their sources.
+- Guide's answers must cite their sources. Code checks this, and an answer that fails is never shown.
 - Always label sample data, and show the source and date of real data.
 - Don't add anything that costs money.
 - Don't build scrapers for property sites.

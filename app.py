@@ -6,10 +6,10 @@ from agents.tools.homes import outside_request
 from config.settings import APP_NAME, CITIES, DEFAULT_CITY
 from data.listing import Listing
 from data.loader import load_sample_listings
+from ui.components.chat import render_chat, render_scout_bar, show_filter_results
 from ui.components.filter_panel import render_filters
 from ui.components.map_view import render_map
 from ui.components.property_card import render_property_card
-from ui.components.scout_chat import render_scout_bar, render_scout_chat, show_filter_results
 from utils.filters import filter_listings, sort_listings
 
 
@@ -32,7 +32,7 @@ def main() -> None:
             icon="⚠️",
         )
 
-    render_scout_chat(listings, DEFAULT_CITY, city["name"])
+    render_chat(listings, DEFAULT_CITY, city["name"])
     filters, sort_by = render_filters(listings, on_change=show_filter_results)
     scout = st.session_state.get("scout_results")
     if scout is None:

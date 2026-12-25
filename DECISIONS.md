@@ -83,3 +83,13 @@ If a decision changes, mark the old entry as replaced and add a new one, so the 
 - **Why:** In our first full test, instructions alone gave the right filters 81% of the time. Scout sometimes dropped a limit or changed a budget, and its answer didn't always say so.
 - **Downside:** The checks understand only clear cases, such as "2 BHK" or "80 lakh", and a correction uses one more AI call.
 - **Look at this again if:** a better free model makes the checks unnecessary, or they start blocking correct searches.
+
+## 9. Never show an answer without a source
+
+**Date:** 2026-12-25 | **Status:** Accepted
+
+- **Options:** ask the AI to cite its sources and trust it, have a second AI check every answer, or check citations in code
+- **Chose:** code checks. Every answer must cite guide sections that Guide actually found, and every figure must appear in those sections or in the question. An answer that fails is sent back. If it still fails, the app shows the guide's own words, or says the guides don't cover it
+- **Why:** A wrong tax rate or legal rule could cost a buyer real money. Code checks are free and instant, while a second AI would use more quota on every question. We use a second AI only when testing.
+- **Downside:** Code catches missing sources and made-up figures, but not a rule that is reworded wrongly. Guide also can't work out amounts, such as 2% of ₹80 lakh.
+- **Look at this again if:** testing finds wrong answers that pass the checks, or Finance (Phase 6) can do the sums for Guide.

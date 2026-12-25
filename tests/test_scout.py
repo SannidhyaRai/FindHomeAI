@@ -9,7 +9,8 @@ from langchain_google_genai._function_utils import convert_to_genai_function_dec
 from streamlit.testing.v1 import AppTest
 
 from agents import scout
-from agents.scout import ScoutError, ask_scout
+from agents.common import AgentError
+from agents.scout import ask_scout
 from agents.tools.homes import (
     SearchHomes,
     ToolError,
@@ -25,6 +26,7 @@ from agents.tools.request_check import find_mismatches
 from config.settings import LAKH, MAX_AI_CALLS
 from data.loader import load_sample_listings
 from rag.embeddings import EmbeddingError
+from tests.fakes import FakeModel, call
 from utils.filters import ListingFilters, SortBy, filter_listings
 from utils.geo import distance_km
 
@@ -43,30 +45,6 @@ class FakeIndex:
 class BrokenIndex:
     def search_homes(self, text, filters, limit):
         raise EmbeddingError("busy")
-
-
-class FakeModel:
-    """Replays a script. Each entry is a reply, or an error to raise."""
-
-    def __init__(self, *script):
-        self.script = list(script)
-        self.seen = []
-        self.choices = []
-
-    def bind_tools(self, tools, tool_choice=None):
-        def invoke(messages):
-            self.seen.append(messages)
-            self.choices.append(tool_choice)
-            step = self.script.pop(0)
-            if isinstance(step, Exception):
-                raise step
-            return step
-
-        return SimpleNamespace(invoke=invoke)
-
-
-def call(tool, **args):
-    return AIMessage("", tool_calls=[{"name": tool, "args": args, "id": f"{tool}-{len(args)}"}])
 
 
 def ask(model, question="2 BHK please", **kwargs):
@@ -265,7 +243,7 @@ def test_bad_tool_arguments_are_sent_back_to_the_ai():
 
 
 def test_failure_before_searching_raises_but_after_searching_keeps_the_homes():
-    with pytest.raises(ScoutError):
+    with pytest.raises(AgentError):
         ask(FakeModel(RuntimeError("quota")))
     answer = ask(FakeModel(call("SearchHomes", bhk=[2]), RuntimeError("quota")))
     assert len(answer.results.listings) == 9
@@ -285,7 +263,7 @@ def run_app(monkeypatch, *script, question="2 BHK under 75 lakh"):
     model = FakeModel(*script)
     monkeypatch.setattr(scout, "make_model", lambda: model)
     app = AppTest.from_file(APP, default_timeout=60).run()
-    return app.chat_input(key="scout_question").set_value(question).run()
+    return app.chat_input(key="question_scout").set_value(question).run()
 
 
 def titles(app):

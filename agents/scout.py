@@ -9,14 +9,14 @@ import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
 from operator import add
-from typing import Annotated, Any, NamedTuple, TypedDict
+from typing import Annotated, Any, TypedDict
 
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage, ToolMessage
-from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from pydantic import ValidationError
 
+from agents.common import AgentError, ChatTurn, make_model, recent_messages
 from agents.tools.homes import (
     HomeIndex,
     HomeResults,
@@ -29,13 +29,12 @@ from agents.tools.homes import (
     widen_search,
 )
 from agents.tools.request_check import find_mismatches
-from config.settings import CHAT_MODEL, MAX_AI_CALLS, MIN_MATCHES, get_google_api_key
+from config.settings import MAX_AI_CALLS, MIN_MATCHES
 from data.listing import Listing
 
 logger = logging.getLogger(__name__)
 
 _TOOLS = [SearchHomes, WidenSearch]
-_HISTORY_LENGTH = 6  # Earlier messages sent along with a question
 
 _PROMPT = """You are Scout, who finds homes for sale in {city} for a home-buying app.
 
@@ -58,15 +57,6 @@ How to answer:
 {previous}"""
 
 
-class ScoutError(Exception):
-    """Scout could not answer, for example because Gemini is busy or the quota ran out."""
-
-
-class ChatTurn(NamedTuple):
-    role: str  # "user" or "assistant"
-    text: str
-
-
 @dataclass(frozen=True)
 class ScoutAnswer:
     text: str
@@ -80,14 +70,6 @@ class ScoutState(TypedDict):
     ai_calls: int
     results: HomeResults | None
     tools_used: Annotated[list[str], add]
-
-
-def make_model() -> ChatGoogleGenerativeAI:
-    api_key = get_google_api_key()
-    if api_key is None:
-        raise ScoutError("GOOGLE_API_KEY is not set")
-    # max_retries=1 means a single attempt, so no hidden calls use up the quota.
-    return ChatGoogleGenerativeAI(model=CHAT_MODEL, api_key=api_key, max_retries=1, timeout=30)
 
 
 def build_graph(
@@ -109,7 +91,7 @@ def build_graph(
         except Exception as error:
             logger.warning("Scout's AI call %d failed: %s", calls, type(error).__name__)
             if state["results"] is None:
-                raise ScoutError("Gemini could not be reached") from error
+                raise AgentError("Gemini could not be reached") from error
             reply = AIMessage("")  # The search worked, so still show its homes
         return {"messages": [reply], "ai_calls": calls}
 
@@ -181,20 +163,20 @@ def ask_scout(
     previous: HomeResults | None = None,
     model: Any = None,
 ) -> ScoutAnswer:
-    """Answer one message. Raises ScoutError if Gemini fails before any homes are found."""
+    """Answer one message. Raises AgentError if Gemini fails before any homes are found."""
     prompt = _PROMPT.format(
         city=city,
         localities=", ".join(sorted({listing.locality for listing in listings})),
         min_matches=MIN_MATCHES,
         previous=_describe_previous(previous),
     )
-    earlier = [
-        HumanMessage(turn.text) if turn.role == "user" else AIMessage(turn.text)
-        for turn in history[-_HISTORY_LENGTH:]
-    ]
     state = build_graph(model or make_model(), listings, index, question, previous).invoke(
         {
-            "messages": [SystemMessage(prompt), *earlier, HumanMessage(question)],
+            "messages": [
+                SystemMessage(prompt),
+                *recent_messages(history),
+                HumanMessage(question),
+            ],
             "ai_calls": 0,
             "results": None,
             "tools_used": [],
@@ -204,7 +186,7 @@ def ask_scout(
     text = str(state["messages"][-1].text).strip()
     if not text:
         if results is None:
-            raise ScoutError("Gemini gave an empty answer")
+            raise AgentError("Gemini gave an empty answer")
         text = _plain_summary(results)
     return ScoutAnswer(text, results, state["ai_calls"], tuple(state["tools_used"]))
 
