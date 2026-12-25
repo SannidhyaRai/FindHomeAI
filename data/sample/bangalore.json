@@ -30,7 +30,8 @@
       ],
       "possession": "under_construction",
       "possession_date": "2028-03-01",
-      "rera_id": "SAMPLE-RERA-001"
+      "rera_id": "SAMPLE-RERA-001",
+      "description": "High-floor home with open views and plenty for the family to do, from the pool to the children's play area. On a busy main road, close to tech parks."
     },
     {
       "id": "sample-blr-whf-2",
@@ -54,7 +55,8 @@
         "gym"
       ],
       "possession": "ready",
-      "rera_id": "SAMPLE-RERA-002"
+      "rera_id": "SAMPLE-RERA-002",
+      "description": "Simple, well-kept flat a short drive from the office parks. Good for a working couple who want a gym downstairs."
     },
     {
       "id": "sample-blr-whf-3",
@@ -76,7 +78,8 @@
         "security"
       ],
       "possession": "ready",
-      "rera_id": "SAMPLE-RERA-003"
+      "rera_id": "SAMPLE-RERA-003",
+      "description": "Independent villa in a gated community with a private garden and tree-lined lanes. Peaceful, with room for a large family and pets."
     },
     {
       "id": "sample-blr-whf-4",
@@ -98,7 +101,8 @@
       ],
       "possession": "under_construction",
       "possession_date": "2027-09-01",
-      "rera_id": "SAMPLE-RERA-004"
+      "rera_id": "SAMPLE-RERA-004",
+      "description": "Compact starter home for a single professional. Shops, cafes and public transport are close by, so expect some street noise."
     },
     {
       "id": "sample-blr-ecy-1",
@@ -121,7 +125,8 @@
         "lift"
       ],
       "possession": "ready",
-      "rera_id": "SAMPLE-RERA-005"
+      "rera_id": "SAMPLE-RERA-005",
+      "description": "Practical flat near the main technology campus. Suits commuters who want to walk or cycle to work."
     },
     {
       "id": "sample-blr-ecy-2",
@@ -149,7 +154,8 @@
       ],
       "possession": "under_construction",
       "possession_date": "2028-06-01",
-      "rera_id": "SAMPLE-RERA-006"
+      "rera_id": "SAMPLE-RERA-006",
+      "description": "Large family home in a new tower with a pool and clubhouse. Good value for its size, though further from the city centre."
     },
     {
       "id": "sample-blr-ecy-3",
@@ -168,7 +174,8 @@
         "parking",
         "lift"
       ],
-      "possession": "ready"
+      "possession": "ready",
+      "description": "Small, low-maintenance flat for a first-time buyer or as a rental investment."
     },
     {
       "id": "sample-blr-ecy-4",
@@ -187,7 +194,8 @@
         "garden"
       ],
       "possession": "ready",
-      "rera_id": "SAMPLE-RERA-008"
+      "rera_id": "SAMPLE-RERA-008",
+      "description": "Ready-to-build plot in a gated layout with landscaped common areas. Suits buyers who want to design their own house."
     },
     {
       "id": "sample-blr-sjr-1",
@@ -215,7 +223,8 @@
       ],
       "possession": "under_construction",
       "possession_date": "2028-12-01",
-      "rera_id": "SAMPLE-RERA-009"
+      "rera_id": "SAMPLE-RERA-009",
+      "description": "Spacious upper-floor home overlooking a lake, with cool breezes and a full set of club facilities. Schools are nearby."
     },
     {
       "id": "sample-blr-sjr-2",
@@ -238,7 +247,8 @@
         "lift",
         "playground"
       ],
-      "possession": "ready"
+      "possession": "ready",
+      "description": "Quiet flat on an inside lane, with a play area for young children and several schools in the neighbourhood."
     },
     {
       "id": "sample-blr-sjr-3",
@@ -261,7 +271,8 @@
       ],
       "possession": "under_construction",
       "possession_date": "2027-12-01",
-      "rera_id": "SAMPLE-RERA-011"
+      "rera_id": "SAMPLE-RERA-011",
+      "description": "Villa built around a central courtyard, with bright rooms and a private garden. A luxury choice for a joint family."
     },
     {
       "id": "sample-blr-sjr-4",
@@ -279,7 +290,8 @@
         "pool"
       ],
       "possession": "under_construction",
-      "possession_date": "2029-03-01"
+      "possession_date": "2029-03-01",
+      "description": "Newly announced project with modern layouts, a gym and a pool. Possession is a few years away."
     },
     {
       "id": "sample-blr-hsr-1",
@@ -302,7 +314,8 @@
         "lift"
       ],
       "possession": "ready",
-      "rera_id": "SAMPLE-RERA-013"
+      "rera_id": "SAMPLE-RERA-013",
+      "description": "Walk to parks, restaurants and weekend markets from this well-connected family flat."
     },
     {
       "id": "sample-blr-hsr-2",
@@ -322,7 +335,8 @@
         "lift"
       ],
       "possession": "ready",
-      "rera_id": "SAMPLE-RERA-014"
+      "rera_id": "SAMPLE-RERA-014",
+      "description": "Older low-rise building on a calm, leafy street. Comes with use of a shared terrace."
     },
     {
       "id": "sample-blr-hsr-3",
@@ -350,7 +364,8 @@
       ],
       "possession": "under_construction",
       "possession_date": "2027-06-01",
-      "rera_id": "SAMPLE-RERA-015"
+      "rera_id": "SAMPLE-RERA-015",
+      "description": "Premium large home for multi-generational families, with a pool, clubhouse and landscaped grounds around an old fig tree."
     },
     {
       "id": "sample-blr-hsr-4",
@@ -368,7 +383,8 @@
       "amenities": [
         "parking"
       ],
-      "possession": "ready"
+      "possession": "ready",
+      "description": "Sold directly by the owner. A first-floor flat above a lively shopping street, handy for older residents who avoid stairs."
     },
     {
       "id": "sample-blr-krm-1",
@@ -392,7 +408,8 @@
         "gym"
       ],
       "possession": "ready",
-      "rera_id": "SAMPLE-RERA-017"
+      "rera_id": "SAMPLE-RERA-017",
+      "description": "Upscale flat in the heart of the city, surrounded by restaurants, cafes and nightlife."
     },
     {
       "id": "sample-blr-krm-2",
@@ -415,7 +432,8 @@
         "lift"
       ],
       "possession": "ready",
-      "rera_id": "SAMPLE-RERA-018"
+      "rera_id": "SAMPLE-RERA-018",
+      "description": "Stylish city flat around a bright central atrium. Close to startup offices and co-working spaces."
     },
     {
       "id": "sample-blr-krm-3",
@@ -442,7 +460,8 @@
       ],
       "possession": "under_construction",
       "possession_date": "2028-01-01",
-      "rera_id": "SAMPLE-RERA-019"
+      "rera_id": "SAMPLE-RERA-019",
+      "description": "Luxury residence with large balconies, a private pool deck and concierge service."
     },
     {
       "id": "sample-blr-krm-4",
@@ -480,7 +499,8 @@
       ],
       "possession": "under_construction",
       "possession_date": "2028-09-01",
-      "rera_id": "SAMPLE-RERA-021"
+      "rera_id": "SAMPLE-RERA-021",
+      "description": "High-floor home with wide lake views and quick access to the airport road."
     },
     {
       "id": "sample-blr-hbl-2",
@@ -505,7 +525,8 @@
         "clubhouse"
       ],
       "possession": "ready",
-      "rera_id": "SAMPLE-RERA-022"
+      "rera_id": "SAMPLE-RERA-022",
+      "description": "Convenient for frequent flyers, with an easy drive to the airport. Gym and clubhouse in the building."
     },
     {
       "id": "sample-blr-hbl-3",
@@ -533,7 +554,8 @@
       ],
       "possession": "under_construction",
       "possession_date": "2027-11-01",
-      "rera_id": "SAMPLE-RERA-023"
+      "rera_id": "SAMPLE-RERA-023",
+      "description": "Top-floor luxury home with sweeping city views and full club facilities."
     },
     {
       "id": "sample-blr-hbl-4",
@@ -573,7 +595,8 @@
         "parking",
         "security"
       ],
-      "possession": "ready"
+      "possession": "ready",
+      "description": "Garden villa with fruit trees and space for a kitchen garden. Slow, green living away from city traffic."
     },
     {
       "id": "sample-blr-ylk-2",
@@ -598,7 +621,8 @@
       ],
       "possession": "under_construction",
       "possession_date": "2027-08-01",
-      "rera_id": "SAMPLE-RERA-026"
+      "rera_id": "SAMPLE-RERA-026",
+      "description": "Affordable new flat towards the airport, with a children's play area. Good for young families."
     },
     {
       "id": "sample-blr-ylk-3",
@@ -622,7 +646,8 @@
         "gym"
       ],
       "possession": "ready",
-      "rera_id": "SAMPLE-RERA-027"
+      "rera_id": "SAMPLE-RERA-027",
+      "description": "Bright flat beside a neighbourhood park, with walking paths and little through traffic."
     },
     {
       "id": "sample-blr-ylk-4",
@@ -640,7 +665,8 @@
         "security"
       ],
       "possession": "ready",
-      "rera_id": "SAMPLE-RERA-028"
+      "rera_id": "SAMPLE-RERA-028",
+      "description": "Corner plot in a quiet residential layout, ready for construction."
     },
     {
       "id": "sample-blr-mth-1",
@@ -663,7 +689,8 @@
         "lift"
       ],
       "possession": "ready",
-      "rera_id": "SAMPLE-RERA-029"
+      "rera_id": "SAMPLE-RERA-029",
+      "description": "Well-connected flat near the ring road, with buses at the doorstep. The location is busy."
     },
     {
       "id": "sample-blr-mth-2",
@@ -691,7 +718,8 @@
       ],
       "possession": "under_construction",
       "possession_date": "2028-04-01",
-      "rera_id": "SAMPLE-RERA-030"
+      "rera_id": "SAMPLE-RERA-030",
+      "description": "Family home between two major office hubs, planned for shorter commutes. Pool and play area included."
     },
     {
       "id": "sample-blr-mth-3",
@@ -711,7 +739,8 @@
         "security"
       ],
       "possession": "ready",
-      "rera_id": "SAMPLE-RERA-031"
+      "rera_id": "SAMPLE-RERA-031",
+      "description": "Budget-friendly one-bedroom on a side street, close to daily shops."
     },
     {
       "id": "sample-blr-mth-4",
@@ -728,7 +757,8 @@
       "amenities": [
         "parking"
       ],
-      "possession": "ready"
+      "possession": "ready",
+      "description": "Resale flat in an established neighbourhood, close to hospitals and older schools."
     }
   ]
 }

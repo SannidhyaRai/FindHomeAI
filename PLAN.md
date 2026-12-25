@@ -7,7 +7,7 @@ This is the current plan. It builds on two reference documents:
 
 Where they disagree with this file, this file wins.
 
-**Status:** Phases 1 and 2 finished. Phase 3 not started.
+**Status:** Phases 1 and 2 finished. Phase 3 in progress on the `phase-3` branch: search (3A), Scout (3B) and Guide (3C) are built. The safety work (3D) is built too. What remains is adding the key to Streamlit Cloud and releasing it.
 
 ## Decisions
 
@@ -83,21 +83,33 @@ No AI, API key or database.
 ### Phase 3: RAG, Scout and Guide
 
 - [ ] Create a Gemini API key and store it in `.env` and Streamlit secrets
-- [ ] Check the daily free limit in AI Studio
-- [ ] Choose currently supported Gemini chat and embedding models
-- [ ] Load listings into ChromaDB using Gemini embeddings
-- [ ] Decide how the live app gets its ChromaDB data (rebuilt at startup or committed to the repo)
-- [ ] Set the AI call cap per question, based on the daily limit
-- [ ] Build the Scout agent: turn plain-language requests into filters, search, rank matches and explain them
-- [ ] Let Scout widen a search that finds too few matches, and tell the user
-- [ ] Collect home-buying documents we are allowed to use, and load them into their own collection
-- [ ] Build the Guide agent, with sources shown in every answer
-- [ ] Add a chat box, with a simple way to reach Scout or Guide until the Coordinator exists
-- [ ] Add caching, retries and a filters-only fallback
-- [ ] Log each agent run: steps, AI calls, time taken and errors, without personal details or secrets
-- [ ] Build an AI test set of about 25 search queries, plus Guide questions with known answers
-- [ ] Write a script that scores filter accuracy, search quality and whether Guide's sources support its answers. Run it by hand, not on every push, to save quota
-- [ ] Set target scores before the first full run, and save the results in the repo
+- [x] Check the daily free limit in AI Studio: 500 requests a day and 15 a minute on Flash Lite
+- [x] Choose currently supported Gemini models: `gemini-3.5-flash-lite` for chat, `gemini-3.1-flash-lite` as backup, `gemini-embedding-2` for search
+- [x] Load listings into ChromaDB using Gemini embeddings
+- [x] Decide how the live app gets its ChromaDB data: embeddings are saved in the repo and loaded at startup
+- [x] Set the AI call cap per question: 4 calls, plus 10 questions per visitor session
+- [x] Build the Scout agent: turn plain-language requests into filters, search, rank matches and explain them
+- [x] Let Scout widen a search that finds too few matches, and tell the user
+- [x] Write home-buying guides in our own words from official sources, and load them into their own collection
+- [x] Build the Guide agent, with sources shown in every answer
+- [x] Add a chat box, with a simple way to reach Scout or Guide until the Coordinator exists
+- [x] Add caching, a backup model and a filters-only fallback
+- [x] Log each agent run: steps, AI calls, time taken and errors, without personal details or secrets
+- [x] Build an AI test set of about 25 search queries, plus Guide questions with known answers
+- [x] Write a script that scores filter accuracy, search quality and whether Guide's sources support its answers. Run it by hand, not on every push, to save quota
+- [x] Set target scores before the first full run, and save the results in the repo
+
+| Check | Target | Result |
+|---|---|---|
+| Scout picks the right filters | 90% | 100% (34 questions). First run: 81% |
+| Scout never breaks a limit without saying so | 100% | 100%. First run: 88% |
+| The right guide section is in the top 3 results | 90% | 100% (22 questions) |
+| Guide's answers are supported by its sources | 90% | 100% (15 questions, judged by a second AI model) |
+| Guide declines questions its documents don't cover | 100% | 100% (10 questions) |
+
+These are single runs on small test sets we wrote ourselves, and both agents were improved using the same questions, so expect lower scores on new ones. The AI's answers also vary between runs.
+
+The table shows the main model. The backup model also meets every target: 97%, 100%, 100% and 100% for the two agents. One of its 34 Scout questions timed out and isn't counted.
 
 **Done when:** the AI test set meets its target scores, Guide's test answers match their cited sources, Guide says so when its documents don't cover a question, and running out of quota doesn't break the app.
 

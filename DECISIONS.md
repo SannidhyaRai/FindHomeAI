@@ -53,3 +53,53 @@ If a decision changes, mark the old entry as replaced and add a new one, so the 
 - **Why:** Streamlit lets us build the whole app in Python and host it for free, so more time goes into the agents and search. Keeping the main logic separate from the Streamlit code makes it easier to add an API later.
 - **Downside:** Less control over the design, and less backend work to show until the API exists.
 - **Look at this again if:** Streamlit gets in the way of a feature we need, or Phase 9 is finished.
+
+## 6. Write our own home-buying guides
+
+**Date:** 2026-12-25 | **Status:** Accepted
+
+- **Options:** copy government FAQs, use articles from property sites, or write short guides ourselves
+- **Chose:** our own short guides, based on laws and official pages, with a link to every source
+- **Why:** We couldn't confirm that we may republish the government FAQs, and property sites often disagreed or were out of date. Short sections also work better for search.
+- **Downside:** We have to keep the guides up to date, and they cover only a few topics.
+- **Look at this again if:** we find official documents with a clear licence to reuse them.
+
+## 7. Save embeddings in the repo
+
+**Date:** 2026-12-25 | **Status:** Accepted
+
+- **Options:** create embeddings each time the app starts, commit a ChromaDB database, or commit only the embeddings
+- **Chose:** a small file of embeddings, loaded into an in-memory ChromaDB at startup
+- **Why:** Restarting the app uses none of the free Gemini quota. The file also records which text each embedding came from, so a test fails if the text changes and the embedding doesn't.
+- **Downside:** We must rebuild the file after editing listings or guides, and its changes can't be read in Git.
+- **Look at this again if:** we have too many listings to keep in memory or in the repo.
+
+## 8. Let code check and report what Scout does
+
+**Date:** 2026-12-25 | **Status:** Accepted
+
+- **Options:** rely on instructions to the AI, or add checks in code around it
+- **Chose:** code checks. Scout can loosen a request only through a separate tool, which has limits and records every change. Code also compares Scout's search with the BHK, prices and localities the user typed
+- **Why:** In our first full test, instructions alone gave the right filters 81% of the time. Scout sometimes dropped a limit or changed a budget, and its answer didn't always say so.
+- **Downside:** The checks understand only clear cases, such as "2 BHK" or "80 lakh", and a correction uses one more AI call.
+- **Look at this again if:** a better free model makes the checks unnecessary, or they start blocking correct searches.
+
+## 9. Never show an answer without a source
+
+**Date:** 2026-12-25 | **Status:** Accepted
+
+- **Options:** ask the AI to cite its sources and trust it, have a second AI check every answer, or check citations in code
+- **Chose:** code checks. Every answer must cite guide sections that Guide actually found, and every figure must appear in those sections or in the question. An answer that fails is sent back. If it still fails, the app shows the guide's own words, or says the guides don't cover it
+- **Why:** A wrong tax rate or legal rule could cost a buyer real money. Code checks are free and instant, while a second AI would use more quota on every question. We use a second AI only when testing.
+- **Downside:** Code catches missing sources and made-up figures, but not a rule that is reworded wrongly. Guide also can't work out amounts, such as 2% of ₹80 lakh.
+- **Look at this again if:** testing finds wrong answers that pass the checks, or Finance (Phase 6) can do the sums for Guide.
+
+## 10. Use a second free model as the backup
+
+**Date:** 2026-12-25 | **Status:** Accepted
+
+- **Options:** show an error when Gemini is busy, retry the same model, or switch to another model
+- **Chose:** switch to `gemini-3.1-flash-lite`, and skip a failed model for 30 seconds, or an hour if its daily quota is used up
+- **Why:** Google's free service was sometimes too busy, both in our tests and in real use. Another model has its own free quota, so it also helps when the first one runs out. Retrying the same busy model wastes calls.
+- **Downside:** Answers can differ between models, so both have to pass the same tests. Search has no backup, because embeddings from different models can't be compared. If it fails, Scout sorts by price and Guide can't answer.
+- **Look at this again if:** the backup stops meeting the targets, or Google changes the free limits.

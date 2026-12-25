@@ -1,0 +1,36 @@
+"""A scripted stand-in for the AI, so tests never call Gemini."""
+
+from types import SimpleNamespace
+
+from langchain_core.messages import AIMessage
+
+from agents.gemini import Gemini
+
+
+class FakeModel:
+    """Replays a script. Each entry is a reply, or an error to raise."""
+
+    def __init__(self, *script):
+        self.script = list(script)
+        self.seen = []
+        self.choices = []
+
+    def bind_tools(self, tools, tool_choice=None):
+        def invoke(messages):
+            self.seen.append(messages)
+            self.choices.append(tool_choice)
+            step = self.script.pop(0)
+            if isinstance(step, Exception):
+                raise step
+            return step
+
+        return SimpleNamespace(invoke=invoke)
+
+
+def call(tool, **args):
+    return AIMessage("", tool_calls=[{"name": tool, "args": args, "id": f"{tool}-{len(args)}"}])
+
+
+def gemini(model: FakeModel) -> Gemini:
+    """One scripted model with no backup, and nothing remembered between tests."""
+    return Gemini(models=["fake"], connect_to=lambda name: model, resting={})
