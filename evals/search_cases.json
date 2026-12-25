@@ -1,0 +1,36 @@
+{
+  "guides": [
+    {"question": "What is RERA?", "expected": ["rera-basics/what-rera-is"]},
+    {"question": "Does a small building with 6 flats need RERA registration?", "expected": ["rera-basics/which-projects-must-be-registered"]},
+    {"question": "How do I know if a builder is genuine?", "expected": ["rera-basics/how-to-check-a-project", "buying-checklist/before-you-book"]},
+    {"question": "Can the builder use my payment for some other project?", "expected": ["rera-basics/where-your-money-goes"]},
+    {"question": "Builder is asking 20% to block the flat, is that allowed?", "expected": ["rera-rights/booking-amount-limit", "buying-checklist/before-you-book"]},
+    {"question": "My flat is two years late, can I get a refund?", "expected": ["rera-rights/if-possession-is-delayed"]},
+    {"question": "Walls are cracking a year after I moved in. Who pays?", "expected": ["rera-rights/defects-after-you-move-in"]},
+    {"question": "The builder wants to add extra floors, can they?", "expected": ["rera-rights/changes-to-the-building-plan"]},
+    {"question": "Where do I report a builder who cheated me?", "expected": ["rera-rights/how-to-complain"]},
+    {"question": "Is the balcony counted in carpet area?", "expected": ["carpet-area/what-carpet-area-means"]},
+    {"question": "Why is super built-up area bigger?", "expected": ["carpet-area/comparing-homes-by-area"]},
+    {"question": "How much down payment do I need for a 60 lakh loan?", "expected": ["home-loan-amount/maximum-loan-and-down-payment"]},
+    {"question": "Will the bank finance stamp duty as well?", "expected": ["home-loan-amount/costs-the-loan-won-t-cover"]},
+    {"question": "How can I compare loan offers from two banks fairly?", "expected": ["home-loan-amount/key-facts-statement"]},
+    {"question": "Is there a penalty for closing my home loan early?", "expected": ["home-loan-interest/early-repayment-charges"]},
+    {"question": "What happens to my EMI if repo rate goes up?", "expected": ["home-loan-interest/when-interest-rates-change"]},
+    {"question": "Do I pay GST on a ready to move flat?", "expected": ["taxes/gst-on-a-new-home"]},
+    {"question": "Do I have to cut TDS when buying a 70 lakh flat?", "expected": ["taxes/tax-to-deduct-from-the-seller-s-payment-tds"]},
+    {"question": "The seller is an NRI, what changes?", "expected": ["taxes/buying-from-a-seller-who-lives-abroad"]},
+    {"question": "What are the registration charges in Bangalore?", "expected": ["karnataka-registration/registration-fee"]},
+    {"question": "How do I find out if there is an old loan on the property?", "expected": ["karnataka-registration/encumbrance-certificate"]},
+    {"question": "What papers should I see before taking the keys?", "expected": ["buying-checklist/before-you-take-possession"]}
+  ],
+  "homes": [
+    {"question": "peaceful home with lots of greenery", "expected": ["Nilgrove Farmstead", "Nilgrove Amberwood", "Ashvanta Greenline", "Ashvanta Terrace"]},
+    {"question": "somewhere with a view of the water", "expected": ["Ashvanta Lakecrest", "Suryamitra Lakeline"]},
+    {"question": "I travel a lot and need to reach the airport quickly", "expected": ["Ashvanta Northgate", "Suryamitra Lakeline", "Suryamitra Aeroview"]},
+    {"question": "nightlife and restaurants at walking distance", "expected": ["Veltara Fifth Block", "Orvika Sector House"]},
+    {"question": "land where I can construct my own house", "expected": ["Nilgrove Meadow Plots", "Veltara North Plots"]},
+    {"question": "good for small children, schools nearby", "expected": ["Suryamitra Orchard", "Ashvanta Lakecrest", "Suryamitra Aeroview"]},
+    {"question": "my parents can't climb stairs", "expected": ["Owner Resale Flat, 27th Main"]},
+    {"question": "cheap flat to rent out", "expected": ["Veltara Compact", "Suryamitra Lane"]}
+  ]
+}

@@ -18,7 +18,7 @@ If they disagree, PLAN.md wins. Before using code or model names from the spec, 
 - **App:** Python 3.11+, Streamlit, Pydantic. Live at https://findhome-ai.streamlit.app/ on Streamlit Cloud, which redeploys on every push to `main`
 - **Maps:** Folium with streamlit-folium
 - **Agents** *(planned)*: LangGraph with Gemini (free tier)
-- **RAG** *(planned)*: ChromaDB, with separate collections for listings and home-buying documents
+- **RAG:** Gemini embeddings and ChromaDB (in memory), with separate collections for listings and home-buying documents
 - **Place data** *(planned)*: OpenStreetMap (Overpass and Nominatim)
 - **User data** *(planned)*: SQLite locally, hosted Postgres in the live app
 - **Tests:** pytest, run on every push by GitHub Actions
@@ -29,15 +29,18 @@ If they disagree, PLAN.md wins. Before using code or model names from the spec, 
 app.py          Streamlit entry point
 config/         Settings and constants
 data/           Listing format, loader and sample data
+  guides/       Guide's documents. Every section must name its sources
+  index/        Saved embeddings (generated, don't edit)
+rag/            Embeddings, and home and guide search
+evals/          Test questions and scripts that measure AI quality
 ui/components/  Filter panel, property card and map
 utils/          Filtering, formatting and map links
 tests/          pytest tests
 ```
 
-Planned, with folders created only when a phase needs them. `data/` will also hold importers and Guide's documents.
+Planned, with folders created only when a phase needs them. `data/` will also hold importers.
 
 ```
-rag/            Embeddings, and listing and document search
 agents/         The five agents
   tools/        Functions the agents can call
 database/       User data storage
@@ -52,7 +55,11 @@ venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt   # app and development packages
 streamlit run app.py
 pytest
+python -m rag.build_index   # after changing listings or guides (calls Gemini)
+python -m evals.run_search  # measure search quality (calls Gemini)
 ```
+
+The two Gemini commands need `GOOGLE_API_KEY` in `.env`. Copy `.env.example` to create it.
 
 `requirements.txt` holds only what the live app needs.
 

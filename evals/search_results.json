@@ -1,0 +1,18 @@
+{
+  "guides": {
+    "questions": 22,
+    "right_in_top_3": 1.0,
+    "right_first": 1.0,
+    "target": 0.9,
+    "passed": true,
+    "misses": []
+  },
+  "homes": {
+    "questions": 8,
+    "right_in_top_3": 1.0,
+    "right_first": 0.875,
+    "target": 0.9,
+    "passed": true,
+    "misses": []
+  }
+}

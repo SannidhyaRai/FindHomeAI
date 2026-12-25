@@ -7,7 +7,7 @@ This is the current plan. It builds on two reference documents:
 
 Where they disagree with this file, this file wins.
 
-**Status:** Phases 1 and 2 finished. Phase 3 not started.
+**Status:** Phases 1 and 2 finished. Phase 3 in progress on the `phase-3` branch: search (3A) is built, Scout (3B) is next.
 
 ## Decisions
 
@@ -83,14 +83,14 @@ No AI, API key or database.
 ### Phase 3: RAG, Scout and Guide
 
 - [ ] Create a Gemini API key and store it in `.env` and Streamlit secrets
-- [ ] Check the daily free limit in AI Studio
-- [ ] Choose currently supported Gemini chat and embedding models
-- [ ] Load listings into ChromaDB using Gemini embeddings
-- [ ] Decide how the live app gets its ChromaDB data (rebuilt at startup or committed to the repo)
-- [ ] Set the AI call cap per question, based on the daily limit
+- [x] Check the daily free limit in AI Studio: 500 requests a day and 15 a minute on Flash Lite
+- [x] Choose currently supported Gemini models: `gemini-3.5-flash-lite` for chat, `gemini-3.1-flash-lite` as backup, `gemini-embedding-2` for search
+- [x] Load listings into ChromaDB using Gemini embeddings
+- [x] Decide how the live app gets its ChromaDB data: embeddings are saved in the repo and loaded at startup
+- [ ] Set the AI call cap per question: 4 calls, plus 10 questions per visitor session
 - [ ] Build the Scout agent: turn plain-language requests into filters, search, rank matches and explain them
 - [ ] Let Scout widen a search that finds too few matches, and tell the user
-- [ ] Collect home-buying documents we are allowed to use, and load them into their own collection
+- [x] Write home-buying guides in our own words from official sources, and load them into their own collection
 - [ ] Build the Guide agent, with sources shown in every answer
 - [ ] Add a chat box, with a simple way to reach Scout or Guide until the Coordinator exists
 - [ ] Add caching, retries and a filters-only fallback
@@ -98,6 +98,14 @@ No AI, API key or database.
 - [ ] Build an AI test set of about 25 search queries, plus Guide questions with known answers
 - [ ] Write a script that scores filter accuracy, search quality and whether Guide's sources support its answers. Run it by hand, not on every push, to save quota
 - [ ] Set target scores before the first full run, and save the results in the repo
+
+| Check | Target | Result |
+|---|---|---|
+| Scout picks the right filters | 90% | |
+| Scout never breaks a limit without saying so | 100% | |
+| The right guide section is in the top 3 results | 90% | 100% (22 questions) |
+| Guide's answers are supported by its sources | 90% | |
+| Guide declines questions its documents don't cover | 100% | |
 
 **Done when:** the AI test set meets its target scores, Guide's test answers match their cited sources, Guide says so when its documents don't cover a question, and running out of quota doesn't break the app.
 

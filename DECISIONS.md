@@ -53,3 +53,23 @@ If a decision changes, mark the old entry as replaced and add a new one, so the 
 - **Why:** Streamlit lets us build the whole app in Python and host it for free, so more time goes into the agents and search. Keeping the main logic separate from the Streamlit code makes it easier to add an API later.
 - **Downside:** Less control over the design, and less backend work to show until the API exists.
 - **Look at this again if:** Streamlit gets in the way of a feature we need, or Phase 9 is finished.
+
+## 6. Write our own home-buying guides
+
+**Date:** 2026-12-25 | **Status:** Accepted
+
+- **Options:** copy government FAQs, use articles from property sites, or write short guides ourselves
+- **Chose:** our own short guides, based on laws and official pages, with a link to every source
+- **Why:** We couldn't confirm that we may republish the government FAQs, and property sites often disagreed or were out of date. Short sections also work better for search.
+- **Downside:** We have to keep the guides up to date, and they cover only a few topics.
+- **Look at this again if:** we find official documents with a clear licence to reuse them.
+
+## 7. Save embeddings in the repo
+
+**Date:** 2026-12-25 | **Status:** Accepted
+
+- **Options:** create embeddings each time the app starts, commit a ChromaDB database, or commit only the embeddings
+- **Chose:** a small file of embeddings, loaded into an in-memory ChromaDB at startup
+- **Why:** Restarting the app uses none of the free Gemini quota. The file also records which text each embedding came from, so a test fails if the text changes and the embedding doesn't.
+- **Downside:** We must rebuild the file after editing listings or guides, and its changes can't be read in Git.
+- **Look at this again if:** we have too many listings to keep in memory or in the repo.

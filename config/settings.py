@@ -1,9 +1,13 @@
 """App-wide settings and constants."""
 
+import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 APP_NAME = "FindHome AI"
-SAMPLE_DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "sample"
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+SAMPLE_DATA_DIR = PROJECT_DIR / "data" / "sample"
 
 CITIES = {
     "bangalore": {"name": "Bangalore", "center": (12.9716, 77.5946), "zoom": 11},
@@ -27,3 +31,15 @@ PRICE_STEPS = (
     4 * CRORE,
     5 * CRORE,
 )
+
+# Embeddings
+EMBEDDING_MODEL = "gemini-embedding-2"
+EMBEDDING_SIZE = 768
+GUIDES_DIR = PROJECT_DIR / "data" / "guides"
+INDEX_FILE = PROJECT_DIR / "data" / "index" / "embeddings.npz"
+
+
+def get_google_api_key() -> str | None:
+    """Read the key from .env locally, or from Streamlit's secrets when live."""
+    load_dotenv(PROJECT_DIR / ".env")
+    return os.environ.get("GOOGLE_API_KEY") or None
