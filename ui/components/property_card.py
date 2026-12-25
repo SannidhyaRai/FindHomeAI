@@ -1,5 +1,7 @@
 """A card showing one listing."""
 
+from collections.abc import Sequence
+
 import streamlit as st
 
 from data.listing import Listing
@@ -14,7 +16,8 @@ from utils.formatters import (
 from utils.google_maps import directions_url
 
 
-def render_property_card(listing: Listing) -> None:
+def render_property_card(listing: Listing, outside_request: Sequence[str] = ()) -> None:
+    """Show a home. outside_request says how it differs from what the user asked Scout for."""
     with st.container(border=True):
         name, price = st.columns([3, 2])
         with name:
@@ -24,6 +27,8 @@ def render_property_card(listing: Listing) -> None:
             st.markdown(f"**{format_price(listing.price)}**")
             st.caption(format_rate(listing.price_per_sqft))
 
+        if outside_request:
+            st.badge(f"Outside your request: {', '.join(outside_request)}", color="blue")
         st.markdown(
             f"**Area:** {format_area(listing.area_sqft)}  \n"
             f"**Possession:** {format_possession(listing.possession, listing.possession_date)}  \n"

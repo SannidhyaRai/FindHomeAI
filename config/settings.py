@@ -38,6 +38,16 @@ EMBEDDING_SIZE = 768
 GUIDES_DIR = PROJECT_DIR / "data" / "guides"
 INDEX_FILE = PROJECT_DIR / "data" / "index" / "embeddings.npz"
 
+# Agents
+CHAT_MODEL = "gemini-3.5-flash-lite"
+MAX_AI_CALLS = 4  # For one question
+MAX_QUESTION_LENGTH = 500
+
+# Scout may widen a search that finds fewer homes than this.
+MIN_MATCHES = 3
+MAX_PRICE_STRETCH = 1.2  # At most 20% over the user's budget
+NEARBY_KM = 8
+
 
 def get_google_api_key() -> str | None:
     """Read the key from .env locally, or from Streamlit's secrets when live."""

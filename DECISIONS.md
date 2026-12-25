@@ -73,3 +73,13 @@ If a decision changes, mark the old entry as replaced and add a new one, so the 
 - **Why:** Restarting the app uses none of the free Gemini quota. The file also records which text each embedding came from, so a test fails if the text changes and the embedding doesn't.
 - **Downside:** We must rebuild the file after editing listings or guides, and its changes can't be read in Git.
 - **Look at this again if:** we have too many listings to keep in memory or in the repo.
+
+## 8. Let code check and report what Scout does
+
+**Date:** 2026-12-25 | **Status:** Accepted
+
+- **Options:** rely on instructions to the AI, or add checks in code around it
+- **Chose:** code checks. Scout can loosen a request only through a separate tool, which has limits and records every change. Code also compares Scout's search with the BHK, prices and localities the user typed
+- **Why:** In our first full test, instructions alone gave the right filters 81% of the time. Scout sometimes dropped a limit or changed a budget, and its answer didn't always say so.
+- **Downside:** The checks understand only clear cases, such as "2 BHK" or "80 lakh", and a correction uses one more AI call.
+- **Look at this again if:** a better free model makes the checks unnecessary, or they start blocking correct searches.

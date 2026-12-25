@@ -18,15 +18,19 @@ def app():
     return result
 
 
+def homes_heading(app) -> str:
+    return next(item.value for item in app.subheader if item.value.endswith("homes"))
+
+
 def test_app_starts_with_every_home_and_a_sample_label(app):
-    assert app.subheader[0].value == "32 of 32 homes"
+    assert homes_heading(app) == "32 of 32 homes"
     assert "Sample data" in app.warning[0].value
 
 
 def test_price_range_uses_both_limits(app):
     app.select_slider(key="price").set_value((75 * LAKH, 1 * CRORE)).run()
     assert not app.exception
-    shown = int(app.subheader[0].value.split()[0])
+    shown = int(homes_heading(app).split()[0])
     prices = [text.value for text in app.markdown if text.value.startswith("**₹")]
     assert shown == len(prices) > 0
     assert all(75 <= float(p.strip("*₹").split()[0]) < 100 or p == "**₹1.00 Crore**" for p in prices)
@@ -34,10 +38,10 @@ def test_price_range_uses_both_limits(app):
 
 def test_message_when_nothing_matches(app):
     app.multiselect(key="property_types").select("Plot").run()
-    assert app.subheader[0].value == "2 of 32 homes"
+    assert homes_heading(app) == "2 of 32 homes"
     app.multiselect(key="bhk").select(3).run()
     assert not app.exception
-    assert app.subheader[0].value == "0 of 32 homes"
+    assert homes_heading(app) == "0 of 32 homes"
     assert "No homes match" in app.info[0].value
 
 

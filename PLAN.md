@@ -7,7 +7,7 @@ This is the current plan. It builds on two reference documents:
 
 Where they disagree with this file, this file wins.
 
-**Status:** Phases 1 and 2 finished. Phase 3 in progress on the `phase-3` branch: search (3A) is built, Scout (3B) is next.
+**Status:** Phases 1 and 2 finished. Phase 3 in progress on the `phase-3` branch: search (3A) and Scout (3B) are built, Guide (3C) is next.
 
 ## Decisions
 
@@ -88,8 +88,8 @@ No AI, API key or database.
 - [x] Load listings into ChromaDB using Gemini embeddings
 - [x] Decide how the live app gets its ChromaDB data: embeddings are saved in the repo and loaded at startup
 - [ ] Set the AI call cap per question: 4 calls, plus 10 questions per visitor session
-- [ ] Build the Scout agent: turn plain-language requests into filters, search, rank matches and explain them
-- [ ] Let Scout widen a search that finds too few matches, and tell the user
+- [x] Build the Scout agent: turn plain-language requests into filters, search, rank matches and explain them
+- [x] Let Scout widen a search that finds too few matches, and tell the user
 - [x] Write home-buying guides in our own words from official sources, and load them into their own collection
 - [ ] Build the Guide agent, with sources shown in every answer
 - [ ] Add a chat box, with a simple way to reach Scout or Guide until the Coordinator exists
@@ -101,11 +101,13 @@ No AI, API key or database.
 
 | Check | Target | Result |
 |---|---|---|
-| Scout picks the right filters | 90% | |
-| Scout never breaks a limit without saying so | 100% | |
+| Scout picks the right filters | 90% | 100% (34 questions). First run: 81% |
+| Scout never breaks a limit without saying so | 100% | 100%. First run: 88% |
 | The right guide section is in the top 3 results | 90% | 100% (22 questions) |
 | Guide's answers are supported by its sources | 90% | |
 | Guide declines questions its documents don't cover | 100% | |
+
+These are single runs on small test sets we wrote ourselves, and Scout was improved using the same questions, so expect lower scores on new ones. The AI's answers also vary between runs.
 
 **Done when:** the AI test set meets its target scores, Guide's test answers match their cited sources, Guide says so when its documents don't cover a question, and running out of quota doesn't break the app.
 
