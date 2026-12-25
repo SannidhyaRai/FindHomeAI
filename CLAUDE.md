@@ -2,7 +2,7 @@
 
 An agentic RAG app that helps people buy homes in New Delhi, Bangalore, Hyderabad and Noida. Five agents work together: Coordinator, Scout, Area Analyst, Finance and Guide. It is a public portfolio project with a hard ₹0 budget.
 
-**Status:** Phase 1 (sample listings, filters, cards and map) and Phase 3 (search, Scout and Guide) are built. Anything marked *(planned)* does not exist yet. Update this file as things are built.
+**Status:** Phase 1 (sample listings, filters, cards and map) and Phase 3 (search, Scout and Guide) are built and live. Anything marked *(planned)* does not exist yet. Update this file as things are built.
 
 ## Where to look
 

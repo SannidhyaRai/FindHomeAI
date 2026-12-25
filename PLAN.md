@@ -7,7 +7,7 @@ This is the current plan. It builds on two reference documents:
 
 Where they disagree with this file, this file wins.
 
-**Status:** Phases 1 and 2 finished. Phase 3 in progress on the `phase-3` branch: search (3A), Scout (3B) and Guide (3C) are built. The safety work (3D) is built too. What remains is adding the key to Streamlit Cloud and releasing it.
+**Status:** Phases 1, 2 and 3 finished and live. Phase 4 (real data) is next.
 
 ## Decisions
 
@@ -82,7 +82,7 @@ No AI, API key or database.
 
 ### Phase 3: RAG, Scout and Guide
 
-- [ ] Create a Gemini API key and store it in `.env` and Streamlit secrets
+- [x] Create a Gemini API key and store it in `.env` and Streamlit secrets
 - [x] Check the daily free limit in AI Studio: 500 requests a day and 15 a minute on Flash Lite
 - [x] Choose currently supported Gemini models: `gemini-3.5-flash-lite` for chat, `gemini-3.1-flash-lite` as backup, `gemini-embedding-2` for search
 - [x] Load listings into ChromaDB using Gemini embeddings
