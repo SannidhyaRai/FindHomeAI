@@ -7,7 +7,7 @@ This is the current plan. It builds on two reference documents:
 
 Where they disagree with this file, this file wins.
 
-**Status:** Phases 1, 2 and 3 finished and live. Phase 4 (real data) is next.
+**Status:** Phases 1, 2 and 3 finished and live. Phase 4 (better sample data) is built and tested, and will go live next.
 
 ## Decisions
 
@@ -17,10 +17,10 @@ The reasons behind the biggest choices are in [DECISIONS.md](DECISIONS.md).
 |---|---|
 | Purpose | Public portfolio project for AI Engineer and SDE roles, no deadline |
 | Budget | ₹0, hard limit |
-| Listings | Realistic sample data first, then a real dataset. No scraping and no manual entry |
+| Listings | Realistic sample data. No scraping and no manual entry |
 | Data format | One standard listing format. Each data source gets its own importer |
-| Sample data | Real localities and coordinates, realistic prices, invented project and builder names, always labelled "Sample data" |
-| Real data | May not be current, so the dataset's date is always shown. If its licence forbids republishing, it stays out of the repo and the live app |
+| Sample data | Real localities and coordinates, prices based on researched ranges, invented project and builder names, always labelled "Sample data" |
+| Real data | Optional, not planned for now. If added, its source and date are always shown. If its licence forbids republishing, it stays out of the repo and the live app |
 | Missing data | Shown as "Not available", never guessed |
 | Area score | Uses only the categories that have data |
 | Design | Agentic RAG with five agents working together (see [Agents](#agents)) |
@@ -113,15 +113,29 @@ The table shows the main model. The backup model also meets every target: 97%, 1
 
 **Done when:** the AI test set meets its target scores, Guide's test answers match their cited sources, Guide says so when its documents don't cover a question, and running out of quota doesn't break the app.
 
-### Phase 4: Real data
+### Phase 4: Better sample data
 
-- [ ] Choose one dataset for one city and check its licence
-- [ ] Build its importer
-- [ ] Clean prices, areas and localities, and remove duplicates
-- [ ] Add missing coordinates, marking locality-level ones as approximate
-- [ ] Show the source and date in the app
+Real listings were the original plan. [Decision 11](DECISIONS.md#11-grow-the-sample-data-instead-of-importing-real-listings) explains the change.
 
-**Done when:** 20 imported listings match the source.
+- [x] Research typical prices per sq ft and home sizes for each Bangalore locality, and note the sources and dates
+- [x] Grow the sample data from 32 to about 120 homes, adding about 4 localities to the current 8
+- [x] Vary the budget, BHK, property type and possession, and leave some details missing
+- [x] Keep project and builder names invented, and copy nothing from real listings
+- [x] Add tests that catch unrealistic homes: sizes that don't suit the BHK, prices outside the locality's range and pins in the wrong place
+- [x] Rebuild the search index within the free Gemini limits
+- [x] Update the search and Scout test questions, run them again and save the results
+
+| Check, on 120 homes | Target | Main model | Backup model |
+|---|---|---|---|
+| Scout picks the right filters (40 questions) | 90% | 98% | 97% |
+| Scout never breaks a limit without saying so | 100% | 100% | 100% |
+| The right home is in the top 3 results (16 searches) | 90% | 100% | Same search |
+
+- **Main model:** one miss. Asked for a pool and gym, Scout said it couldn't filter by them, although it can rank homes by such wishes.
+- **Backup model:** one miss, and two questions timed out and aren't counted. It also doesn't widen a search as often as it should.
+- **Possible improvement:** a proper amenities filter, so a pool or gym isn't left to the AI.
+
+**Done when:** every sample home passes the realism tests, and search and Scout still meet their Phase 3 targets with the larger set.
 
 ### Phase 5: Area Analyst
 
@@ -205,4 +219,6 @@ Check this list before copying anything from them.
 
 ## Later
 
-The blueprint's V2 roadmap is out of scope for now, apart from shareable comparison links. That includes the Negotiation Coach and Tour Guide agents. Current listings could be added through a new importer if a free, permitted source appears.
+The blueprint's V2 roadmap is out of scope for now, apart from shareable comparison links. That includes the Negotiation Coach and Tour Guide agents. Real listings could be added through an importer if a free, permitted source appears.
+
+Official Karnataka RERA projects are another optional extra. An [open dataset](https://github.com/Vonter/karnataka-rera-projects) covers names, builders, locations and completion dates, but not sale prices. It also contains tax IDs and bank details, which must never enter this repo.

@@ -1,0 +1,244 @@
+{
+  "checked_on": "2026-12-30",
+  "note": "Used to make realistic sample homes, not as buying advice. Published figures are averages in rupees per sq ft, mostly 2026 asking prices, and sources often disagree. The ranges and typical prices are our own judgement based on them.",
+  "localities": {
+    "Whitefield": {
+      "center": [
+        12.9696,
+        77.7497
+      ],
+      "flat_price_per_sqft": {
+        "low": 9500,
+        "typical": 12500,
+        "high": 17000
+      },
+      "plot_price_per_sqft": {
+        "low": 7000,
+        "high": 10000
+      },
+      "published_averages": [
+        11030,
+        14500
+      ],
+      "sources": [
+        "https://mypropertypoint.com/property-rates/bangalore",
+        "https://www.onecityproperty.com/news/sites-for-sale-in-bangalore"
+      ]
+    },
+    "Electronic City": {
+      "center": [
+        12.8436,
+        77.6687
+      ],
+      "flat_price_per_sqft": {
+        "low": 6500,
+        "typical": 8300,
+        "high": 11000
+      },
+      "plot_price_per_sqft": {
+        "low": 4000,
+        "high": 6000
+      },
+      "published_averages": [
+        7570,
+        9300
+      ],
+      "sources": [
+        "https://mypropertypoint.com/property-rates/bangalore",
+        "https://www.onecityproperty.com/news/sites-for-sale-in-bangalore"
+      ]
+    },
+    "Sarjapur Road": {
+      "center": [
+        12.908,
+        77.693
+      ],
+      "flat_price_per_sqft": {
+        "low": 9000,
+        "typical": 12000,
+        "high": 15500
+      },
+      "plot_price_per_sqft": {
+        "low": 6500,
+        "high": 9500
+      },
+      "published_averages": [
+        11730,
+        12250
+      ],
+      "sources": [
+        "https://mypropertypoint.com/property-rates/bangalore",
+        "https://www.onecityproperty.com/news/sites-for-sale-in-bangalore"
+      ]
+    },
+    "HSR Layout": {
+      "center": [
+        12.9116,
+        77.6389
+      ],
+      "flat_price_per_sqft": {
+        "low": 10000,
+        "typical": 13500,
+        "high": 18000
+      },
+      "published_averages": [
+        11900,
+        12750
+      ],
+      "sources": [
+        "https://nxtfootstep.com/hsr-layout-bangalore/",
+        "https://mypropertypoint.com/blog/hsr-layout-bengaluru-buyers-guide-2026"
+      ]
+    },
+    "Koramangala": {
+      "center": [
+        12.9357,
+        77.6241
+      ],
+      "flat_price_per_sqft": {
+        "low": 13000,
+        "typical": 18000,
+        "high": 22000
+      },
+      "published_averages": [
+        18750
+      ],
+      "sources": [
+        "https://mypropertypoint.com/property-rates/bangalore"
+      ]
+    },
+    "Hebbal": {
+      "center": [
+        13.0382,
+        77.5919
+      ],
+      "flat_price_per_sqft": {
+        "low": 11500,
+        "typical": 15500,
+        "high": 20000
+      },
+      "published_averages": [
+        14450,
+        17100
+      ],
+      "sources": [
+        "https://mypropertypoint.com/property-rates/bangalore",
+        "https://northbengaluruhomes.com/north-bengaluru-price-tracker/"
+      ]
+    },
+    "Yelahanka": {
+      "center": [
+        13.1007,
+        77.5963
+      ],
+      "flat_price_per_sqft": {
+        "low": 7500,
+        "typical": 10000,
+        "high": 13500
+      },
+      "plot_price_per_sqft": {
+        "low": 5500,
+        "high": 11000
+      },
+      "published_averages": [
+        10100
+      ],
+      "sources": [
+        "https://mypropertypoint.com/property-rates/bangalore",
+        "https://www.onecityproperty.com/news/sites-for-sale-in-bangalore"
+      ]
+    },
+    "Marathahalli": {
+      "center": [
+        12.9553,
+        77.6984
+      ],
+      "flat_price_per_sqft": {
+        "low": 9000,
+        "typical": 12500,
+        "high": 16000
+      },
+      "published_averages": [
+        15300
+      ],
+      "sources": [
+        "https://mypropertypoint.com/property-rates/bangalore",
+        "https://nxtfootstep.com/marathahalli-bangalore/"
+      ]
+    },
+    "Indiranagar": {
+      "center": [
+        12.9733,
+        77.6405
+      ],
+      "flat_price_per_sqft": {
+        "low": 14000,
+        "typical": 18500,
+        "high": 23000
+      },
+      "published_averages": [
+        18750
+      ],
+      "sources": [
+        "https://mypropertypoint.com/property-rates/bangalore"
+      ]
+    },
+    "Jayanagar": {
+      "center": [
+        12.9293,
+        77.5824
+      ],
+      "flat_price_per_sqft": {
+        "low": 13000,
+        "typical": 18000,
+        "high": 24000
+      },
+      "published_averages": [
+        18900,
+        20750
+      ],
+      "sources": [
+        "https://mypropertypoint.com/property-rates/bangalore",
+        "https://www.99acres.com/property-rates-and-price-trends-in-jayanagar-bangalore-south-prffid"
+      ]
+    },
+    "JP Nagar": {
+      "center": [
+        12.9097,
+        77.5866
+      ],
+      "flat_price_per_sqft": {
+        "low": 8500,
+        "typical": 11800,
+        "high": 15000
+      },
+      "published_averages": [
+        11350,
+        12150
+      ],
+      "sources": [
+        "https://mypropertypoint.com/property-rates/bangalore",
+        "https://www.99acres.com/property-rates-and-price-trends-in-jp-nagar-bangalore-south-prffid"
+      ]
+    },
+    "Bellandur": {
+      "center": [
+        12.932,
+        77.6843
+      ],
+      "flat_price_per_sqft": {
+        "low": 9500,
+        "typical": 13000,
+        "high": 16500
+      },
+      "published_averages": [
+        9520,
+        16050
+      ],
+      "sources": [
+        "https://mypropertypoint.com/property-rates/bangalore",
+        "https://www.nobroker.in/1bhk-flats-for-sale-in-bellandur_marathahalli_bangalore"
+      ]
+    }
+  }
+}

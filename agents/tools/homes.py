@@ -76,7 +76,7 @@ class SearchHomes(BaseModel):
     not_filtered: list[str] = Field(
         default=[],
         description="Hard requirements that no field above can enforce, in a few words each, such "
-        "as 'at least 1,500 sq ft', 'east facing' or 'in Jayanagar' (not on the locality list).",
+        "as 'at least 1,500 sq ft', 'east facing' or 'in Malleshwaram' (not on the locality list).",
     )
 
 

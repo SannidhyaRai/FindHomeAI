@@ -6,7 +6,7 @@ If a decision changes, mark the old entry as replaced and add a new one, so the 
 
 ## 1. Use sample data and datasets instead of scraping
 
-**Date:** 2026-12-24 | **Status:** Accepted
+**Date:** 2026-12-24 | **Status:** Partly replaced by decision 11. We still don't scrape, but no longer plan to import a dataset
 
 - **Options:** scrape property sites such as 99acres, enter listings by hand, use a public dataset, or create sample data
 - **Chose:** realistic sample data first, then a public dataset
@@ -103,3 +103,13 @@ If a decision changes, mark the old entry as replaced and add a new one, so the 
 - **Why:** Google's free service was sometimes too busy, both in our tests and in real use. Another model has its own free quota, so it also helps when the first one runs out. Retrying the same busy model wastes calls.
 - **Downside:** Answers can differ between models, so both have to pass the same tests. Search has no backup, because embeddings from different models can't be compared. If it fails, Scout sorts by price and Guide can't answer.
 - **Look at this again if:** the backup stops meeting the targets, or Google changes the free limits.
+
+## 11. Grow the sample data instead of importing real listings
+
+**Date:** 2026-12-28 | **Status:** Accepted
+
+- **Options:** import a public dataset, scrape property sites, import official RERA projects, or create more sample homes
+- **Chose:** about 120 sample homes in Bangalore, with prices based on researched ranges for each locality
+- **Why:** We compared more than 20 datasets and found none that was recent, had prices and was clearly allowed to be republished. The recent ones with prices were scraped from property sites or had unclear sources, whatever their licence label said. The clearest licence was on data from around 2018. RERA data is official and recent, but has no sale prices. This is a portfolio project, so it needs good test data more than real homes for sale. More homes also make the search tests harder and more useful.
+- **Downside:** Nobody can buy these homes, and the prices are only as good as our research. We must keep labelling them clearly.
+- **Look at this again if:** a free, permitted source of recent listings with prices appears, or the app is meant for real buyers.

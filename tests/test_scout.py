@@ -1,5 +1,6 @@
 """Tests Scout with a scripted stand-in for the AI, so nothing calls Gemini."""
 
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -24,14 +25,15 @@ from agents.tools.homes import (
 )
 from agents.tools.request_check import find_mismatches
 from config.settings import LAKH, MAX_AI_CALLS
-from data.loader import load_sample_listings
+from data.listing import PropertyType
+from data.loader import load_listings, load_sample_listings
 from rag.embeddings import EmbeddingError
-from tests.fakes import FakeModel, call, gemini
+from tests.fakes import FakeModel, call, gemini, homes_heading
 from utils.filters import ListingFilters, SortBy, filter_listings
 from utils.geo import distance_km
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
-HOMES = load_sample_listings("bangalore")
+HOMES = load_listings(Path(__file__).with_name("homes.json"))  # Fixed, so new homes change nothing
 
 
 class FakeIndex:
@@ -76,6 +78,11 @@ def test_search_rejects_unknown_localities_and_swapped_prices():
         search(localities=["Jayanagar"])
     with pytest.raises(ToolError, match="higher"):
         search(min_price_lakh=90, max_price_lakh=80)
+
+
+def test_example_of_an_unlisted_locality_is_really_unlisted():
+    example = re.search(r"'in (\w+)' \(not on", SearchHomes.model_fields["not_filtered"].description)
+    assert example[1] not in {home.locality for home in load_sample_listings("bangalore")}
 
 
 def test_order_uses_wishes_unless_the_user_asked_for_a_sort():
@@ -278,19 +285,19 @@ def test_chat_updates_the_homes_and_says_what_changed(monkeypatch):
         AIMessage("One home is just over budget."),
     )
     assert not app.exception
-    assert "1 of 32 homes" in titles(app)
+    assert homes_heading(bhk={2}, max_price=82.5 * LAKH) in titles(app)
     assert any("Raised the maximum price from ₹75.00 Lakh" in item.value for item in app.info)
     assert any("₹5.00 Lakh over your budget" in item.value for item in app.markdown)
 
     app.button(key="clear_scout").click().run()
-    assert "32 of 32 homes" in titles(app)
+    assert homes_heading() in titles(app)
 
 
 def test_using_a_filter_replaces_scouts_homes(monkeypatch):
     script = call("SearchHomes", bhk=[2]), AIMessage("Nine homes.")
     app = run_app(monkeypatch, *script, question="2 BHK homes")
-    assert "9 of 32 homes" in titles(app)
+    assert homes_heading(bhk={2}) in titles(app)
     app.multiselect(key="property_types").select("Plot").run()
-    assert "2 of 32 homes" in titles(app)
+    assert homes_heading(property_types={PropertyType.PLOT}) in titles(app)
 
 

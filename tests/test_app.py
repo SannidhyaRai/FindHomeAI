@@ -5,7 +5,10 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from config.settings import CRORE, LAKH
+from config.settings import CRORE, DEFAULT_CITY, LAKH
+from data.listing import PropertyType
+from data.loader import load_sample_listings
+from tests import fakes
 from ui.components.map_view import build_map
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
@@ -23,7 +26,7 @@ def homes_heading(app) -> str:
 
 
 def test_app_starts_with_every_home_and_a_sample_label(app):
-    assert homes_heading(app) == "32 of 32 homes"
+    assert homes_heading(app) == fakes.homes_heading()
     assert "Sample data" in app.warning[0].value
 
 
@@ -36,12 +39,22 @@ def test_price_range_uses_both_limits(app):
     assert all(75 <= float(p.strip("*₹").split()[0]) < 100 or p == "**₹1.00 Crore**" for p in prices)
 
 
+def test_cards_show_the_description_and_floor_only_where_it_applies(app):
+    flat = load_sample_listings(DEFAULT_CITY)[0]
+    text = [item.value for item in app.markdown]
+    assert flat.description in text
+    assert any("**Floor:** 9th" in value and "**Facing:** East" in value for value in text)
+    app.multiselect(key="property_types").select("Plot").run()
+    assert any("**Area:**" in item.value for item in app.markdown)
+    assert not any("**Floor:**" in item.value for item in app.markdown)
+
+
 def test_message_when_nothing_matches(app):
     app.multiselect(key="property_types").select("Plot").run()
-    assert homes_heading(app) == "2 of 32 homes"
+    assert homes_heading(app) == fakes.homes_heading(property_types={PropertyType.PLOT})
     app.multiselect(key="bhk").select(3).run()
     assert not app.exception
-    assert homes_heading(app) == "0 of 32 homes"
+    assert homes_heading(app).startswith("0 of ")
     assert "No homes match" in app.info[0].value
 
 
