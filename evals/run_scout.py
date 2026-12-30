@@ -22,6 +22,7 @@ from evals.models import agent_model, new_gemini, results_file
 from rag.guides import load_guides
 from rag.search import load_search_index
 from utils.filters import ListingFilters, matches
+from utils.formatters import format_price
 
 CASES = Path(__file__).with_name("scout_cases.json")
 FILTER_TARGET = 0.9
@@ -74,6 +75,11 @@ def check_honesty(case: dict, results: HomeResults | None) -> list[str]:
     return problems
 
 
+def _in_lakh(number: str, unit: str) -> float:
+    value = float(number.rstrip(".,").replace(",", ""))
+    return round(value * (100 if unit.lower().startswith("c") else 1), 1)
+
+
 def check_prices(case: dict, answer: ScoutAnswer) -> list[str]:
     """Prices in the answer that match no home and no limit."""
     results = answer.results
@@ -83,11 +89,12 @@ def check_prices(case: dict, answer: ScoutAnswer) -> list[str]:
         known |= {results.request.min_price, limit, results.used.max_price}
         known |= {price - limit for price in known if price and limit}  # "₹5 Lakh over"
     known_lakh = {round(price / LAKH, 1) for price in known if price}
+    # Scout sees rounded prices, so ₹1.275 crore reads as ₹1.27 Crore.
+    shown = " ".join(format_price(price) for price in known if price)
+    known_lakh |= {_in_lakh(*price) for price in _PRICE.findall(shown)}
     problems = []
     for number, unit in _PRICE.findall(answer.text):
-        value = float(number.rstrip(".,").replace(",", ""))
-        lakh = round(value * (100 if unit.lower().startswith("c") else 1), 1)
-        if not any(abs(lakh - price) < 0.11 for price in known_lakh):
+        if not any(abs(_in_lakh(number, unit) - price) < 0.11 for price in known_lakh):
             problems.append(f"unknown price ₹{number} {unit}")
     return problems
 

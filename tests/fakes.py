@@ -5,6 +5,15 @@ from types import SimpleNamespace
 from langchain_core.messages import AIMessage
 
 from agents.gemini import Gemini
+from config.settings import DEFAULT_CITY
+from data.loader import load_sample_listings
+from utils.filters import ListingFilters, filter_listings
+
+
+def homes_heading(**filters) -> str:
+    """The heading the app should show with these filters."""
+    homes = load_sample_listings(DEFAULT_CITY)
+    return f"{len(filter_listings(homes, ListingFilters(**filters)))} of {len(homes)} homes"
 
 
 class FakeModel:

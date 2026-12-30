@@ -24,13 +24,21 @@
     {"question": "What papers should I see before taking the keys?", "expected": ["buying-checklist/before-you-take-possession"]}
   ],
   "homes": [
-    {"question": "peaceful home with lots of greenery", "expected": ["Nilgrove Farmstead", "Nilgrove Amberwood", "Ashvanta Greenline", "Ashvanta Terrace"]},
-    {"question": "somewhere with a view of the water", "expected": ["Ashvanta Lakecrest", "Suryamitra Lakeline"]},
-    {"question": "I travel a lot and need to reach the airport quickly", "expected": ["Ashvanta Northgate", "Suryamitra Lakeline", "Suryamitra Aeroview"]},
-    {"question": "nightlife and restaurants at walking distance", "expected": ["Veltara Fifth Block", "Orvika Sector House"]},
-    {"question": "land where I can construct my own house", "expected": ["Nilgrove Meadow Plots", "Veltara North Plots"]},
-    {"question": "good for small children, schools nearby", "expected": ["Suryamitra Orchard", "Ashvanta Lakecrest", "Suryamitra Aeroview"]},
-    {"question": "my parents can't climb stairs", "expected": ["Owner Resale Flat, 27th Main"]},
-    {"question": "cheap flat to rent out", "expected": ["Veltara Compact", "Suryamitra Lane"]}
+    {"question": "peaceful home with lots of greenery", "expected": ["Nilgrove Farmstead", "Nilgrove Amberwood", "Ashvanta Greenline", "Ashvanta Terrace", "Nilgrove Willow", "Nilgrove Emerald", "Nilgrove Tamarind Villas"]},
+    {"question": "somewhere with a view of the water", "expected": ["Ashvanta Lakecrest", "Suryamitra Lakeline", "Brindhara Lakefront Towers"]},
+    {"question": "I travel a lot and need to reach the airport quickly", "expected": ["Ashvanta Northgate", "Suryamitra Lakeline", "Suryamitra Aeroview", "Dhruvanta Jasmine Villas"]},
+    {"question": "nightlife and restaurants at walking distance", "expected": ["Veltara Regency", "Orvika Parkview", "Kovanta Sapphire"]},
+    {"question": "land where I can construct my own house", "expected": ["Nilgrove Meadow Plots", "Veltara North Plots", "Sumeghna Lotus County", "Kaveriya Sunrise Layout", "Janavika Silver Meadows", "Tirunaya Green Acres", "Dhruvanta Teak County", "Kaveriya Airport Greens"]},
+    {"question": "good for small children, schools nearby", "expected": ["Suryamitra Orchard", "Ashvanta Lakecrest", "Suryamitra Aeroview", "Suryamitra Harmony", "Sumeghna Springfields", "Dhruvanta Elite", "Malhaara Cedar Court"]},
+    {"question": "my parents can't climb stairs", "expected": ["Harinaksha Residency", "Somashila Apartments", "Suryamitra Paradise", "Kovanta Mango Grove Villas"]},
+    {"question": "cheap flat to rent out", "expected": ["Veltara Smart Homes", "Suryamitra Comforts", "Janavika Sunflower", "Hemashri Residency"]},
+    {"question": "suitable for someone in a wheelchair", "expected": ["Somashila Apartments", "Suryamitra Paradise"]},
+    {"question": "I work from home and need fast internet", "expected": ["Orvika Horizon"]},
+    {"question": "I have a dog", "expected": ["Malhaara Amber", "Dhruvanta Aspire", "Nilgrove Amberwood"]},
+    {"question": "old building with character and high ceilings", "expected": ["Tejomaya Residency", "Madhuvanti Apartments"]},
+    {"question": "I don't own a car and want to be next to the metro", "expected": ["Ardhaya Metro Square", "Meenalaya Apartments"]},
+    {"question": "a place where I can grow my own vegetables", "expected": ["Ashvanta Courtyard Homes", "Suryamitra Orchid Villas", "Nilgrove Farmstead"]},
+    {"question": "older flat at a low price that I can repair myself", "expected": ["Lavanika Residency", "Ashvanta Garden Enclave", "Devanjali Enclave", "Gowrisha Residency"]},
+    {"question": "no traffic noise inside the flat", "expected": ["Ardhaya Central", "Dhruvanta Maple Heights", "Nilgrove Willow", "Dhruvanta Aspire"]}
   ]
 }

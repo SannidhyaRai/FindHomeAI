@@ -5,6 +5,8 @@ import pytest
 from data.listing import Possession
 from utils.formatters import (
     format_area,
+    format_facing,
+    format_floor,
     format_home_type,
     format_indian_number,
     format_possession,
@@ -42,6 +44,20 @@ def test_missing_values_are_not_available():
     assert format_area(None) == "Not available"
     assert format_rate(None) == "Not available"
     assert format_possession(None, None) == "Not available"
+    assert format_floor(None) == "Not available"
+    assert format_facing(None) == "Not available"
+
+
+@pytest.mark.parametrize(
+    ("floor", "expected"),
+    [(0, "Ground"), (1, "1st"), (2, "2nd"), (3, "3rd"), (4, "4th"), (11, "11th"), (21, "21st")],
+)
+def test_format_floor(floor, expected):
+    assert format_floor(floor) == expected
+
+
+def test_format_facing():
+    assert format_facing("north-east") == "North-east"
 
 
 def test_format_home_type(make_listing):

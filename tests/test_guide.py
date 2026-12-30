@@ -16,7 +16,7 @@ from agents.tools.citations import NOT_COVERED, find_problems, renumber
 from config.settings import MAX_AI_CALLS
 from rag.embeddings import EmbeddingError
 from rag.guides import load_guides
-from tests.fakes import FakeModel, call, gemini
+from tests.fakes import FakeModel, call, gemini, homes_heading
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 SECTIONS = {section.id: section for section in load_guides()}
@@ -156,7 +156,7 @@ def test_guide_chat_shows_sources_and_leaves_the_homes_alone(monkeypatch):
     assert any(item.value == "The fee is 2% [1]." for item in app.markdown)
     sources = next(item.value for item in app.caption if "**Sources**" in item.value)
     assert "Karnataka, checked 25 Dec 2026" in sources and FEE.sources[0].url in sources
-    assert any(item.value == "32 of 32 homes" for item in app.subheader)
+    assert any(item.value == homes_heading() for item in app.subheader)
 
     app.radio(key="agent").set_value("Scout").run()
     assert not any("The fee is 2%" in item.value for item in app.markdown)

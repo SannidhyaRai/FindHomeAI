@@ -6,7 +6,7 @@
 
 An agentic RAG app to help people in India find and evaluate homes. You describe what you want in plain language, and a team of AI agents searches listings, checks the neighbourhood and looks at the finances.
 
-> **Status: in progress.** Two of the five planned agents work: **Scout** finds homes from a request in plain language, and **Guide** answers home-buying questions with sources. They run on sample Bangalore homes. See [PLAN.md](PLAN.md) for what's next.
+> **Status: in progress.** Two of the five planned agents work: **Scout** finds homes from a request in plain language, and **Guide** answers home-buying questions with sources. They run on 120 sample homes in 12 Bangalore localities. See [PLAN.md](PLAN.md) for what's next.
 
 ## Run it locally
 
@@ -40,12 +40,12 @@ To run the tests: `venv\Scripts\python -m pytest`
 
 | Check | Target | Main model | Backup model |
 |---|---|---|---|
-| Scout picks the right filters (34 questions) | 90% | 100% | 97% |
+| Scout picks the right filters (40 questions) | 90% | 98% | 97% |
 | Scout never breaks a limit without saying so | 100% | 100% | 100% |
 | Guide's answers are supported by its sources (15 questions) | 90% | 100% | 100% |
 | Guide declines what its guides don't cover (10 questions) | 100% | 100% | 100% |
 
-Search finds the right guide section in its top 3 results for all 22 test questions (target 90%).
+Search finds a right answer in its top 3 results for all 22 guide questions and all 16 home searches (target 90%). Two of the backup model's Scout questions timed out and aren't counted.
 
 These are small test sets that we wrote ourselves, and the agents were improved using the same questions, so expect lower scores on new ones. The questions, answers and scoring scripts are in [evals/](evals/).
 
@@ -91,7 +91,7 @@ The whole project is designed to run on free tiers.
 
 ## About the data
 
-The app currently uses realistic sample listings with invented homes, projects and builders, clearly labelled in the app. Real datasets will be added later, with their source and date shown. Missing information will appear as "Not available" instead of being guessed.
+The app uses 120 realistic sample listings with invented homes, projects and builders, clearly labelled in the app. Prices follow [researched ranges](data/sample/bangalore_prices.json) for each locality, and tests check every home's price, size and map pin. Real listings may be added later if a free, permitted source appears, with their source and date shown. Missing information will appear as "Not available" instead of being guessed.
 
 FindHome AI is a portfolio project, not financial or legal advice.
 

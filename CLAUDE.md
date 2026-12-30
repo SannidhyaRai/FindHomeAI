@@ -2,7 +2,7 @@
 
 An agentic RAG app that helps people buy homes in New Delhi, Bangalore, Hyderabad and Noida. Five agents work together: Coordinator, Scout, Area Analyst, Finance and Guide. It is a public portfolio project with a hard ₹0 budget.
 
-**Status:** Phase 1 (sample listings, filters, cards and map) and Phase 3 (search, Scout and Guide) are built and live. Anything marked *(planned)* does not exist yet. Update this file as things are built.
+**Status:** Phase 1 (sample listings, filters, cards and map), Phase 3 (search, Scout and Guide) and Phase 4 (120 sample homes) are built. Anything marked *(planned)* does not exist yet. Update this file as things are built.
 
 ## Where to look
 
@@ -89,5 +89,6 @@ The four Gemini commands need `GOOGLE_API_KEY` in `.env`. Copy `.env.example` to
 - Show "Not available" for missing data. Never invent it.
 - Guide's answers must cite their sources. Code checks this, and an answer that fails is never shown.
 - Always label sample data, and show the source and date of real data.
+- Sample homes must pass `tests/test_sample_data.py`. Base prices on `data/sample/bangalore_prices.json`, and never use the name of a real project or builder.
 - Don't add anything that costs money.
 - Don't build scrapers for property sites.

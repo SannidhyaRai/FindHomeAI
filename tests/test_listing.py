@@ -53,8 +53,9 @@ def test_duplicate_ids_are_rejected(tmp_path, make_listing):
 
 def test_sample_data_is_usable():
     listings = load_sample_listings("bangalore")
-    assert len(listings) >= 30
-    assert 6 <= len({listing.locality for listing in listings}) <= 8
+    assert len(listings) >= 120
+    assert len({listing.locality for listing in listings}) >= 12
+    assert len({listing.title for listing in listings}) == len(listings)
     assert all(listing.is_sample for listing in listings)
     assert any(listing.price is None for listing in listings)
     assert any(listing.area_sqft is None for listing in listings)
@@ -63,7 +64,5 @@ def test_sample_data_is_usable():
     for listing in listings:
         assert abs(listing.latitude - center_lat) < 0.25, listing.id
         assert abs(listing.longitude - center_lng) < 0.25, listing.id
-        if listing.price_per_sqft is not None:
-            assert 6_000 <= listing.price_per_sqft <= 22_000, listing.id
         if listing.rera_id is not None:
             assert listing.rera_id.startswith("SAMPLE-"), listing.id

@@ -14,7 +14,8 @@ from agents import gemini as gemini_module
 from agents import runs
 from agents.gemini import RESTING, AgentError, Gemini, Reason, reason_for
 from config.settings import BACKUP_MODEL, CHAT_MODEL, MAX_AI_CALLS, MAX_QUESTIONS
-from tests.fakes import FakeModel, call
+from data.listing import PropertyType
+from tests.fakes import FakeModel, call, homes_heading
 from ui.components.chat import quota_reset_time
 from utils.cache import AnswerCache, normalise
 
@@ -186,7 +187,7 @@ def test_filters_keep_working_whatever_fails(use, error, message):
     assert not app.exception
     assert message in last_reply(app)
     app.multiselect(key="property_types").select("Plot").run()
-    assert heading(app) == "2 of 32 homes"
+    assert heading(app) == homes_heading(property_types={PropertyType.PLOT})
 
 
 def test_app_works_without_a_key(monkeypatch):
@@ -210,7 +211,8 @@ def test_repeated_question_uses_the_saved_answer(use, logs):
     send(open_app())
     second = send(open_app(), "2 bhk HOMES?")
     assert len(main.seen) == 2  # All from the first visitor
-    assert last_reply(second) == "Nine homes." and heading(second) == "9 of 32 homes"
+    assert last_reply(second) == "Nine homes."
+    assert heading(second) == homes_heading(bhk={2})
     assert "questions_asked" not in second.session_state
 
     first, repeat = map(json.loads, logs)
@@ -222,7 +224,8 @@ def test_repeated_question_uses_the_saved_answer(use, logs):
 def test_failed_answers_are_not_saved(use):
     use([call("SearchHomes", bhk=[2]), RuntimeError(BUSY)], [RuntimeError(BUSY)])
     app = send(open_app())
-    assert last_reply(app).startswith("I found 9 homes")
+    found = homes_heading(bhk={2}).split()[0]
+    assert last_reply(app).startswith(f"I found {found} homes")
     RESTING.clear()
     use([call("SearchHomes", bhk=[2]), AIMessage("A proper answer.")])
     assert last_reply(send(open_app())) == "A proper answer."
@@ -239,4 +242,4 @@ def test_visit_limit_stops_questions_but_not_filters(use):
     app.radio(key="agent").set_value("Guide").run()
     assert app.chat_input(key="question_guide").disabled  # Both agents share the limit
     app.multiselect(key="property_types").select("Plot").run()
-    assert heading(app) == "2 of 32 homes"
+    assert heading(app) == homes_heading(property_types={PropertyType.PLOT})

@@ -47,6 +47,20 @@ def format_home_type(listing: Listing) -> str:
     return f"{listing.bhk} BHK {name}" if listing.bhk else f"{name} (BHK not available)"
 
 
+def format_floor(floor: int | None) -> str:
+    """Name a floor: 0 becomes Ground, 2 becomes 2nd and 11 becomes 11th."""
+    if floor is None:
+        return NOT_AVAILABLE
+    if floor == 0:
+        return "Ground"
+    ending = "th" if 11 <= floor % 100 <= 13 else {1: "st", 2: "nd", 3: "rd"}.get(floor % 10, "th")
+    return f"{floor}{ending}"
+
+
+def format_facing(facing: str | None) -> str:
+    return NOT_AVAILABLE if facing is None else facing.capitalize()
+
+
 def format_possession(possession: Possession | None, expected: date | None) -> str:
     if possession is None:
         return NOT_AVAILABLE
