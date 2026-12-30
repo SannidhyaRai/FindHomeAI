@@ -93,6 +93,8 @@ The whole project is designed to run on free tiers.
 
 The app uses 120 realistic sample listings with invented homes, projects and builders, clearly labelled in the app. Prices follow [researched ranges](data/sample/bangalore_prices.json) for each locality, and tests check every home's price, size and map pin. Real listings may be added later if a free, permitted source appears, with their source and date shown. Missing information will appear as "Not available" instead of being guessed.
 
+Nearby places in [data/places/](data/places/) are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), cleaned by our own importer and available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). They will be used for neighbourhood scores.
+
 FindHome AI is a portfolio project, not financial or legal advice.
 
 ## Project documents

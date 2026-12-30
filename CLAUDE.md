@@ -19,7 +19,7 @@ If they disagree, PLAN.md wins. Before using code or model names from the spec, 
 - **Maps:** Folium with streamlit-folium
 - **Agents:** LangGraph with Gemini (free tier). Scout and Guide are built; the other three are planned. All AI calls go through `agents/gemini.py`, which handles the call cap and the backup model
 - **RAG:** Gemini embeddings and ChromaDB (in memory), with separate collections for listings and home-buying documents
-- **Place data** *(planned)*: OpenStreetMap (Overpass and Nominatim)
+- **Place data:** OpenStreetMap, downloaded with Overpass and saved in the repo. Area scores are built, but not in the app yet
 - **User data** *(planned)*: SQLite locally, hosted Postgres in the live app
 - **Tests:** pytest, run on every push by GitHub Actions
 
@@ -33,10 +33,11 @@ config/         Settings and constants
 data/           Listing format, loader and sample data
   guides/       Guide's documents. Every section must name its sources
   index/        Saved embeddings (generated, don't edit)
+  places/       Cleaned OpenStreetMap places (generated, don't edit)
 rag/            Embeddings, and home and guide search
 evals/          Test questions and scripts that measure AI quality
 ui/components/  Filter panel, property card, map and chat
-utils/          Filtering, formatting, distances, saved answers and map links
+utils/          Filtering, formatting, distances, area scores, saved answers and map links
 tests/          pytest tests
 ```
 
@@ -56,6 +57,7 @@ pip install -r requirements-dev.txt   # app and development packages
 streamlit run app.py
 pytest
 python -m rag.build_index   # after changing listings or guides (calls Gemini)
+python -m data.import_places  # refresh places from OpenStreetMap (no key needed)
 python -m evals.run_search  # measure search quality (calls Gemini)
 python -m evals.run_scout   # measure Scout, about 85 AI calls and 7 minutes
 python -m evals.run_guide   # measure Guide, about 75 AI calls and 5 minutes
@@ -90,5 +92,6 @@ The four Gemini commands need `GOOGLE_API_KEY` in `.env`. Copy `.env.example` to
 - Guide's answers must cite their sources. Code checks this, and an answer that fails is never shown.
 - Always label sample data, and show the source and date of real data.
 - Sample homes must pass `tests/test_sample_data.py`. Base prices on `data/sample/bangalore_prices.json`, and never use the name of a real project or builder.
+- Places come from OpenStreetMap under the ODbL. Always credit it, and keep the licence note in `data/places/`.
 - Don't add anything that costs money.
 - Don't build scrapers for property sites.
