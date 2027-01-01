@@ -2,7 +2,7 @@
 
 An agentic RAG app that helps people buy homes in New Delhi, Bangalore, Hyderabad and Noida. Five agents work together: Coordinator, Scout, Area Analyst, Finance and Guide. It is a public portfolio project with a hard ₹0 budget.
 
-**Status:** Phase 1 (sample listings, filters, cards and map), Phase 3 (search, Scout and Guide), Phase 4 (120 sample homes) and Phase 5 (Area Analyst and area scores) are built. Phase 6 (Finance) is next. Anything marked *(planned)* does not exist yet. Update this file as things are built.
+**Status:** Phase 1 (sample listings, filters, cards and map), Phase 3 (search, Scout and Guide), Phase 4 (120 sample homes) and Phase 5 (Area Analyst and area scores) are built. Phase 6 is in progress: the loan and price calculations are done, but the Finance agent isn't built and nothing in the app uses them yet. Anything marked *(planned)* does not exist yet. Update this file as things are built.
 
 ## Where to look
 
@@ -37,7 +37,7 @@ data/           Listing format, loader and sample data
 rag/            Embeddings, and home and guide search
 evals/          Test questions and scripts that measure AI quality
 ui/components/  Filter panel, property card, map, chat and area scores
-utils/          Filtering, formatting, distances, area scores, saved answers and map links
+utils/          Filtering, formatting, distances, area scores, loans, price checks, saved answers and map links
 tests/          pytest tests
 ```
 
@@ -93,6 +93,7 @@ The five Gemini commands need `GOOGLE_API_KEY` in `.env`. Copy `.env.example` to
 - Guide's answers must cite their sources, and the Area Analyst's figures and place names must come from its tools. Code checks this, and an answer that fails is never shown.
 - Always label sample data, and show the source and date of real data.
 - Sample homes must pass `tests/test_sample_data.py`. Base prices on `data/sample/bangalore_prices.json`, and never use the name of a real project or builder.
+- Loan rates in `data/loan_rates.json` are checked by hand. Take them from the banks' own pages and update the date, especially after RBI changes its repo rate.
 - Places come from OpenStreetMap under the ODbL. Always credit it, and keep the licence note in `data/places/`.
 - Don't add anything that costs money.
 - Don't build scrapers for property sites.

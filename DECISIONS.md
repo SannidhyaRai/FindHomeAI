@@ -123,3 +123,23 @@ If a decision changes, mark the old entry as replaced and add a new one, so the 
 - **Why:** A saved copy is fast, works when OpenStreetMap is down, and gives the same score every time, so it can be tested. It also let us clean the data: about a third of the raw entries were duplicates, private, too small, unnamed or tagged wrongly, such as dental clinics marked as hospitals. We found no price growth figures for each area, and no recent crime figures we could confirm for each area. Raw crime counts would also make busy areas look unsafe.
 - **Downside:** The places slowly go out of date. Volunteers map some areas in more detail than others, so a low score can mean missing map data. Scores count places and don't judge how good they are. Distances are straight lines, and traffic isn't included.
 - **Look at this again if:** reliable safety or growth figures for each area appear, or the app covers areas that aren't chosen in advance.
+
+## 13. Finance answers two questions, and leaves out rent and returns
+
+**Date:** 2027-01-01 | **Status:** Accepted
+
+- **Options:** include everything in the blueprint (rental yield, price trends, 5-year returns, buy vs rent), or only what we can work out from data we have
+- **Chose:** only "Can I afford it?" and "Is the price fair?"
+- **Why:** Rent and returns need reliable rents and price growth for each area. We found no growth figures in Phase 5, and estimates on top of invented homes would look more certain than they are.
+- **Downside:** Buyers who want to invest or rent the home out get no help with that.
+- **Look at this again if:** we find free, reliable rents or price growth for each area, or the app gets real listings.
+
+## 14. Judge a price only against similar homes, and always suggest another
+
+**Date:** 2027-01-01 | **Status:** Accepted
+
+- **Options:** compare with researched area prices or with similar homes in the app. Count homes as similar within 25% or 40% of the size
+- **Chose:** the middle price per sq ft of at least 3 similar flats in the same locality, within 40% of the size. WAIT and AVOID always come with another home to look at, chosen by code
+- **Why:** A buyer can look at the homes that were compared, but can't check a researched average. The middle price isn't thrown off by one odd home. At 25%, 50 of the 90 flats with a price and size had too few similar homes. At 40%, only 21 do.
+- **Downside:** The homes are invented, so a verdict says nothing about the real market. A wider size range makes homes less alike, and price per sq ft ignores age, floor and amenities. So the app says "priced 17% above similar homes", and never that a home is bad.
+- **Look at this again if:** the app gets real listings, or more homes in each area.

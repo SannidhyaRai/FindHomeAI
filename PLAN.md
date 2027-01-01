@@ -7,7 +7,7 @@ This is the current plan. It builds on two reference documents:
 
 Where they disagree with this file, this file wins.
 
-**Status:** Phases 1 to 5 finished. Phase 6 (Finance agent) is next.
+**Status:** Phases 1 to 5 finished and live. Phase 6 (Finance agent) in progress: the calculations are done, and the agent is next.
 
 ## Decisions
 
@@ -26,7 +26,8 @@ The reasons behind the biggest choices are in [DECISIONS.md](DECISIONS.md).
 | Design | Agentic RAG with five agents working together (see [Agents](#agents)) |
 | Calculations | Done in code. Agents decide which tools to use and explain the results, but never do the maths themselves |
 | AI use | Target of 1–2 Gemini calls for a simple search. Questions that need the whole team may take about 6–10, with a hard cap per question. Filters keep working when the quota runs out |
-| Verdict | BUY/WAIT/AVOID from fixed rules, with the reason shown. "Not available" with fewer than 3 similar listings. Includes a "not financial advice" note |
+| Verdict | BUY/WAIT/AVOID from fixed rules, with the reason shown. "Not available" with fewer than 3 similar listings. One "not financial advice" note under the chat |
+| Rent and returns | Left out: rent, rental yield, buy vs rent, price trends and 5-year returns (see [DECISIONS.md](DECISIONS.md)) |
 | Access | Anyone can browse. Login is only for saving |
 | Comparison links | Open to anyone with the link. They show no personal details |
 | User data | SQLite for local development, free hosted Postgres for the live app |
@@ -39,7 +40,7 @@ The reasons behind the biggest choices are in [DECISIONS.md](DECISIONS.md).
 | **Scout** | Finds and ranks homes, and widens the search when there are too few matches | Listing search, filters | Phase 3 |
 | **Guide** | Answers questions about RERA, home loans and the buying process, with sources | Document search | Phase 3 |
 | **Area Analyst** | Judges a neighbourhood | OpenStreetMap places, area scores | Phase 5 |
-| **Finance** | Checks price and affordability | EMI calculator, similar listings, verdict rules | Phase 6 |
+| **Finance** | Checks price and affordability, and suggests better-priced similar homes | EMI calculator, loan planner, similar listings, verdict rules | Phase 6 |
 
 **How they work together**
 
@@ -149,11 +150,33 @@ Real listings were the original plan. [Decision 11](DECISIONS.md#11-grow-the-sam
 
 ### Phase 6: Finance agent
 
-- [ ] Add an EMI calculator with adjustable loan terms
-- [ ] Compare asking prices with similar listings
-- [ ] Set the rules for the BUY/WAIT/AVOID verdict and show the reasons
-- [ ] Add rental yield, price trend, 5-year ROI and buy vs rent where real data exists
-- [ ] Build the Finance agent on top of these tools
+**6A: the maths, in code**
+
+- [x] Work out EMIs, and the loan that suits a buyer's down payment and comfortable EMI
+- [x] Compare asking prices with similar listings
+- [x] Set the rules for the BUY/WAIT/AVOID verdict and give the reasons
+- [x] Suggest other homes, so a buyer is never left with only a bad verdict
+
+**6B: the agent**
+
+- [ ] Build the Finance agent on top of these tools, and measure its answers on both models
+
+**6C: show and release**
+
+- [ ] Add an EMI calculator with adjustable loan terms to the app
+- [ ] Show verdicts with their reasons and the homes compared
+
+**Rules**
+
+| Topic | Rule |
+|---|---|
+| Similar homes | Flats in the same locality, within 40% of the size. Villas and plots get no verdict, because each locality has too few |
+| Verdict | Compared with the middle price per sq ft of the similar homes: up to 5% above is BUY, up to 15% is WAIT and more is AVOID |
+| Suggestions | Up to 3 fairly priced similar homes that cost less, same BHK first. If there are none, the one with the smallest gap, with the gap shown. With no verdict, the closest homes, with no claim about price |
+| Loan amount | The price minus the down payment, within RBI's limits |
+| Loan length | The shortest one with an EMI the buyer is comfortable with. Finance asks for that EMI, never for a salary |
+| Interest rate | The bank decides it, so show a typical range with its source and date |
+| Who finds homes | Finance only picks from homes it compared. Scout does every other search |
 
 **Done when:** results match hand calculations, and the agent answers price and loan questions on its own.
 
@@ -161,6 +184,7 @@ Real listings were the original plan. [Decision 11](DECISIONS.md#11-grow-the-sam
 
 - [ ] Build the Coordinator, which chooses the agents for each question
 - [ ] Let agents pass results to each other, and let the Coordinator send work back
+- [ ] Replace the "ask Scout" messages with real handoffs
 - [ ] Enforce the call cap across the whole team
 - [ ] Show the steps each agent took
 - [ ] Remember earlier results, so "#2" works in follow-up messages

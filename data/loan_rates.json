@@ -1,0 +1,23 @@
+{
+  "checked_on": "2027-01-01",
+  "note": "Regular floating rate home loans for salaried buyers. Each bank decides the rate for each buyer, mainly from their credit score. 'example' is our own choice for sample calculations, and no bank's offer.",
+  "low": 7.9,
+  "high": 10.4,
+  "example": 9.0,
+  "sources": [
+    {
+      "bank": "Bank of Baroda",
+      "low": 7.9,
+      "high": 9.65,
+      "from": "2026-12-05",
+      "url": "https://bankofbaroda.bank.in/interest-rate-and-service-charges/retail-loans-interest-rates"
+    },
+    {
+      "bank": "ICICI Bank",
+      "low": 9.25,
+      "high": 10.4,
+      "from": "2026-12-05",
+      "url": "https://www.icici.bank.in/personal-banking/loans/home-loan/interest-rates"
+    }
+  ]
+}
