@@ -182,8 +182,9 @@ def test_error_when_no_server_answers(monkeypatch):
 
 
 def test_query_covers_every_area():
-    query = build_query([(12.9, 77.6), (13.0, 77.5)])
+    query = build_query([((12.9, 77.6), 0), ((13.0, 77.5), 1.5)])
     assert query.count("12.9,77.6") == query.count("13.0,77.5") == 6
+    assert query.count("around:3000,12.9") == query.count("around:4500,13.0") == 5
 
 
 def road(name: str, km: float, number: int = 1, **tags) -> dict:
@@ -207,15 +208,21 @@ def test_nearest_usable_main_road_is_found():
         road("Outer Ring Road", 1, 4),
         road("Hosur Road", 2, 5),
     ]
-    [found] = find_main_roads(elements, {"Testpur": (12.97, 77.6)})
+    [found] = find_main_roads(elements, [(12.97, 77.6)])
     assert found.name == "Outer Ring Road"
     assert distance_km(found.position, (12.97, 77.6)) == pytest.approx(1, abs=0.01)
 
 
 def test_far_or_missing_main_roads_are_left_out():
-    areas = {"Testpur": (12.97, 77.6)}
-    assert find_main_roads([road("Hosur Road", 6)], areas) == []
-    assert find_main_roads([], areas) == []
+    assert find_main_roads([road("Hosur Road", 6)], [(12.97, 77.6)]) == []
+    assert find_main_roads([], [(12.97, 77.6)]) == []
+
+
+def test_only_places_near_an_area_or_home_are_kept():
+    tags = {"amenity": "school", "name": "Oak School"}
+    elements = [node(tags, 1, km=2), node(tags, 2, km=9), node(tags, 3, km=20)]
+    points = [(12.97, 77.6), (12.97 + 7 * KM, 77.6)]
+    assert [place.id for place in clean(elements, points)] == ["node/1", "node/2"]
 
 
 @pytest.fixture(scope="module")
@@ -238,14 +245,15 @@ def test_every_home_is_in_an_area_with_places(saved):
     assert {home.locality for home in load_sample_listings(DEFAULT_CITY)} == set(saved.areas)
 
 
-def test_saved_places_are_unique_and_close_to_an_area(saved):
+def test_saved_places_are_unique_and_close_to_an_area_or_home(saved):
     # Two areas can be closest to different points of the same road.
     assert len({(place.id, place.position) for place in saved.places}) == len(saved.places)
+    homes = [(home.latitude, home.longitude) for home in load_sample_listings(DEFAULT_CITY)]
     metro = (PlaceType.METRO, PlaceType.METRO_UNDER_CONSTRUCTION)
     for place in saved.places:
         if place.type in metro:
             continue
-        nearest = min(distance_km(place.position, center) for center in saved.areas.values())
+        nearest = min(distance_km(place.position, p) for p in [*saved.areas.values(), *homes])
         # Large parks can reach into an area while their middle is further away.
         extra = {PlaceType.PARK: 1, PlaceType.MAIN_ROAD: ROAD_RADIUS_KM - saved.radius_km}
         limit = saved.radius_km + extra.get(place.type, 0.3)

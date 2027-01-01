@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from config.settings import PLACES_DIR
 from data.listing import Text
 
-ROAD_RADIUS_KM = 5  # How far from each area's centre main roads were collected
+ROAD_RADIUS_KM = 5  # How far from each area's centre and each home main roads were collected
 
 
 class PlaceType(StrEnum):
@@ -19,7 +19,7 @@ class PlaceType(StrEnum):
     METRO = "metro"
     METRO_UNDER_CONSTRUCTION = "metro_under_construction"
     BUS_STOP = "bus_stop"
-    MAIN_ROAD = "main_road"  # The closest point of a ring road or highway to an area
+    MAIN_ROAD = "main_road"  # The closest point of a ring road or highway
     SUPERMARKET = "supermarket"
     MALL = "mall"
     PARK = "park"
@@ -51,7 +51,7 @@ class CityPlaces(BaseModel):
     source_url: Text
     licence: Text
     source_date: date
-    radius_km: float = Field(gt=0)  # How far from each area's centre was collected
+    radius_km: float = Field(gt=0)  # Collected this far from each area's centre and each home
     areas: dict[str, tuple[float, float]]
     places: tuple[Place, ...]
 

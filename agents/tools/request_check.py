@@ -7,6 +7,7 @@ so the AI can correct itself before any homes are shown.
 import re
 from collections.abc import Iterable
 
+from agents.tools.areas import mentioned_areas
 from agents.tools.homes import SearchHomes
 from config.settings import CRORE, LAKH
 from utils.filters import BHK_AND_ABOVE, ListingFilters
@@ -47,10 +48,8 @@ def find_mismatches(
                 problems.append(f"The user never mentioned {limit:g} lakh.")
 
     chosen = {name.strip().casefold() for name in args.localities}
-    for name in sorted(localities):
-        # People shorten names, so "hsr" is enough to mean HSR Layout.
-        mentioned = re.search(rf"\b{re.escape(name.split()[0])}\b", text, re.IGNORECASE)
-        if mentioned and name.casefold() not in chosen:
+    for name in mentioned_areas(text, sorted(localities)):
+        if name.casefold() not in chosen:
             problems.append(f"The user mentioned {name}, but it is not in localities.")
     return problems
 

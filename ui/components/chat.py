@@ -1,4 +1,4 @@
-"""The chat box, where visitors choose to ask Scout or Guide."""
+"""The chat box, where visitors choose which agent to ask."""
 
 from collections.abc import Sequence
 from datetime import datetime, time, timedelta
@@ -14,19 +14,31 @@ from config.settings import (
     MAX_QUESTIONS,
 )
 from data.listing import Listing
+from data.places import CityPlaces
 from rag.guides import GuideSection
 from utils.cache import AnswerCache, normalise
 
-SCOUT, GUIDE = "Scout", "Guide"
-_JOBS = {SCOUT: "Finds homes", GUIDE: "Answers questions about buying"}
+SCOUT, AREAS, GUIDE = "Scout", "Area Analyst", "Guide"
+_JOBS = {
+    SCOUT: "Finds homes",
+    AREAS: "Judges areas and what's near a home",
+    GUIDE: "Answers questions about buying",
+}
 _EXAMPLES = {
     SCOUT: "Try: 2 BHK under 1.3 crore, somewhere quiet with a park",
+    AREAS: "Try: Is Hebbal good for a family with children?",
     GUIDE: "Try: How much can a builder ask for before signing the agreement?",
 }
-_WAITING = {SCOUT: "Scout is searching…", GUIDE: "Guide is reading…"}
+_WAITING = {
+    SCOUT: "Scout is searching…",
+    AREAS: "Area Analyst is checking…",
+    GUIDE: "Guide is reading…",
+}
 _FILTERS_WORK = "The filters on the left still work."
 _NOTES = {
     SCOUT: "Scout is an AI and can make mistakes.",
+    AREAS: "Area Analyst is an AI and can make mistakes. Volunteers make the map it uses, so a "
+    "low score can mean that places are missing from the map.",
     GUIDE: "Guide is an AI and can make mistakes, so check its sources. This isn't legal, tax "
     "or financial advice.",
 }
@@ -39,6 +51,14 @@ def _get_index(_listings: list[Listing], city_id: str):
     from rag.search import load_search_index
 
     return load_search_index(_listings, load_guides())
+
+
+@st.cache_resource(show_spinner=False)
+def _get_areas(_listings: list[Listing], city_id: str):
+    from agents.tools.areas import AreaBook
+    from data.places import load_city_places
+
+    return AreaBook(load_city_places(city_id), _listings)
 
 
 @st.cache_resource(show_spinner=False)
@@ -67,6 +87,7 @@ def _ask(
     city_name: str,
 ) -> dict:
     # Imported here because these are slow to load, and only the chat needs them.
+    from agents.area_analyst import ask_area_analyst
     from agents.common import ChatTurn
     from agents.gemini import AgentError, Gemini
     from agents.guide import ask_guide
@@ -77,6 +98,9 @@ def _ask(
     previous = st.session_state.get("scout_previous") if agent == SCOUT else None
 
     def ask(gemini: Gemini):
+        if agent == AREAS:
+            book = _get_areas(listings, city_id)
+            return ask_area_analyst(question, book, city_name, history, gemini)
         index = _get_index(listings, city_id)
         if agent == GUIDE:
             return ask_guide(question, index, history, gemini)
@@ -96,6 +120,15 @@ def _ask(
         st.session_state.questions_asked = st.session_state.get("questions_asked", 0) + 1
     if agent == GUIDE:
         return {"role": "assistant", "text": answer.text, "sources": _source_lines(answer.sources)}
+    if agent == AREAS:
+        credit = [] if answer.declined else [_map_credit(_get_areas(listings, city_id).city)]
+        notices = _sample_home_notice(answer.homes, listings)
+        return {
+            "role": "assistant",
+            "text": answer.text,
+            "notices": notices,
+            "sources": credit,
+        }
     if answer.results is not None:
         st.session_state.scout_results = answer.results
         st.session_state.scout_previous = answer.results
@@ -149,6 +182,22 @@ def _source_lines(sections: Sequence[GuideSection]) -> list[str]:
     ]
 
 
+def _sample_home_notice(names: Sequence[str], listings: list[Listing]) -> list[str]:
+    samples = [home.title for home in listings if home.is_sample and home.title in names]
+    if not samples:
+        return []
+    verb = "is a sample home" if len(samples) == 1 else "are sample homes"
+    return [f"{' and '.join(samples)} {verb}. The places around the map pin are real."]
+
+
+def _map_credit(city: CityPlaces) -> str:
+    checked = f"{city.source_date.day} {city.source_date:%b %Y}"
+    return (
+        f"Places from [© {city.source}]({city.source_url}), {checked}. Distances are straight "
+        "lines from the home's map pin, or from the middle of the area."
+    )
+
+
 def _show_message(message: dict) -> None:
     with st.chat_message(message["role"]):
         st.markdown(message["text"])
@@ -168,7 +217,7 @@ def render_chat(listings: list[Listing], city_id: str, city_name: str) -> None:
         horizontal=True,
         key="agent",
     )
-    messages = st.session_state.setdefault("messages", {SCOUT: [], GUIDE: []})[agent]
+    messages = st.session_state.setdefault("messages", {name: [] for name in _JOBS})[agent]
     chat = st.container(height=320) if messages else st.container()
     with chat:
         for message in messages:
@@ -178,7 +227,7 @@ def render_chat(listings: list[Listing], city_id: str, city_name: str) -> None:
     question = st.container().chat_input(
         _EXAMPLES[agent] if questions_left > 0 else "No questions left for this visit",
         max_chars=MAX_QUESTION_LENGTH,
-        key=f"question_{agent.lower()}",
+        key=f"question_{agent.lower().replace(' ', '_')}",
         disabled=questions_left <= 0,
     )
     if questions_left <= 0:

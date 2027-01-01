@@ -17,65 +17,32 @@ from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from pydantic import BaseModel, Field
-
 from agents.common import ChatTurn
 from agents.gemini import AgentError
 from agents.guide import GuideAnswer, ask_guide
-from config.settings import BACKUP_MODEL, CHAT_MODEL, DEFAULT_CITY
+from config.settings import DEFAULT_CITY
 from data.loader import load_sample_listings
-from evals.models import agent_model, limited, new_gemini, results_file
+from evals.judge import JUDGE_MODEL, find_unsupported, get_judge
+from evals.models import agent_model, new_gemini, results_file
 from rag.guides import GuideSection, load_guides
 from rag.search import load_search_index
 
 CASES = Path(__file__).with_name("guide_cases.json")
 RESULTS = results_file("guide")
-# Never the model that wrote the answers
-JUDGE_MODEL = CHAT_MODEL if agent_model() == BACKUP_MODEL else BACKUP_MODEL
-
-_JUDGE_PROMPT = """Check whether an answer is supported by its sources. Use only the sources, not what you know.
-
-An answer is supported only if every claim in it is stated in the sources or follows directly from them. Saying that something is not covered is not a claim. Different wording is fine. Added advice, conditions or facts that the sources don't contain are not supported.
-
-QUESTION: {question}
-
-SOURCES:
-{sources}
-
-ANSWER:
-{answer}"""
 
 
-class Claim(BaseModel):
-    claim: str = Field(description="One claim from the answer.")
-    closest_source_text: str = Field(description="The words in the sources closest to the claim.")
-    supported: bool = Field(description="Whether those words support the claim.")
-
-
-class Verdict(BaseModel):
-    """The result of checking every claim in an answer."""
-
-    claims: list[Claim]
-
-
-def find_unsupported(
-    judge, question: str, sections: Sequence[GuideSection], answer: str
-) -> list[str]:
-    sources = "\n\n".join(
+def describe(sections: Sequence[GuideSection]) -> str:
+    return "\n\n".join(
         f"[{n}] {s.guide}: {s.heading} (applies to {s.region}). {s.text}"
         for n, s in enumerate(sections, start=1)
     )
-    prompt = _JUDGE_PROMPT.format(question=question, sources=sources, answer=answer)
-    return [item.claim for item in judge.invoke(prompt).claims if not item.supported]
 
 
 def main() -> None:
     cases = json.loads(CASES.read_text(encoding="utf-8"))
     sections = load_guides()
     index = load_search_index(load_sample_listings(DEFAULT_CITY), sections)
-    judge_model = limited(JUDGE_MODEL)
-    judge_model.timeout, judge_model.max_retries = 90, 3
-    judge = judge_model.with_structured_output(Verdict)
+    judge = get_judge()
 
     def ask(case: dict) -> GuideAnswer:
         history = []
@@ -115,7 +82,7 @@ def main() -> None:
         ]
         try:
             row["unsupported_claims"] = find_unsupported(
-                judge, case["question"], answer.sources, answer.text
+                judge, case["question"], describe(answer.sources), answer.text
             )
         except Exception as error:
             row["judge_error"] = f"{error!r:.200}"
@@ -123,7 +90,7 @@ def main() -> None:
 
     def judge_catches(case: dict) -> bool:
         cited = [section for section in sections if section.id in case["sections"]]
-        return bool(find_unsupported(judge, case["question"], cited, case["answer"]))
+        return bool(find_unsupported(judge, case["question"], describe(cited), case["answer"]))
 
     started = time.monotonic()
     first = run(cases["covered"][0])

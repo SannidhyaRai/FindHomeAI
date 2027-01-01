@@ -8,9 +8,11 @@ import json
 import re
 import urllib.parse
 import urllib.request
+from collections.abc import Sequence
 from math import cos, radians
 
 from config.settings import DEFAULT_CITY, PLACES_DIR, SAMPLE_DATA_DIR
+from data.loader import load_sample_listings
 from data.places import ROAD_RADIUS_KM, CityPlaces, Place, PlaceType
 from utils.geo import closest_point, distance_km
 
@@ -48,7 +50,11 @@ OUTSKIRTS_ROAD = "NH648"  # Goes around the city's outskirts, not across it
 FILLER_WORDS = re.compile(r"\b(the|and|of|bangalore|bengaluru|urban|ltd|pvt)\b")
 
 
-def build_query(centers: list[tuple[float, float]]) -> str:
+Point = tuple[float, float]
+
+
+def build_query(circles: list[tuple[Point, float]]) -> str:
+    """Ask for everything near each point. extra_km widens a circle to cover its homes."""
     nearby = (
         '["amenity"="school"]',
         '["amenity"="hospital"]',
@@ -57,17 +63,18 @@ def build_query(centers: list[tuple[float, float]]) -> str:
         '["leisure"="park"]',
     )
     parts = [
-        f"nwr{tag}(around:{RADIUS_KM * 1000},{lat},{lon});"
+        f"nwr{tag}(around:{(RADIUS_KM + extra_km) * 1000:.0f},{lat},{lon});"
         for tag in nearby
-        for lat, lon in centers
+        for (lat, lon), extra_km in circles
     ]
     parts += [
-        f'way["highway"~"^(motorway|trunk)$"](around:{ROAD_RADIUS_KM * 1000},{lat},{lon});'
-        for lat, lon in centers
+        f'way["highway"~"^(motorway|trunk)$"]'
+        f"(around:{(ROAD_RADIUS_KM + extra_km) * 1000:.0f},{lat},{lon});"
+        for (lat, lon), extra_km in circles
     ]
     parts.append(f'nwr["railway"="station"]["station"="subway"]({CITY_BOX});')
     parts.append(f'nwr["construction:station"="subway"]({CITY_BOX});')
-    return f"[out:json][timeout:90];({''.join(parts)});out tags geom;"
+    return f"[out:json][timeout:120];({''.join(parts)});out tags geom;"
 
 
 def download(query: str) -> dict:
@@ -77,7 +84,7 @@ def download(query: str) -> dict:
     for server in SERVERS:
         request = urllib.request.Request(server, body, {"User-Agent": "area-places-import/1.0"})
         try:
-            with urllib.request.urlopen(request, timeout=100) as response:
+            with urllib.request.urlopen(request, timeout=130) as response:
                 return json.load(response)
         except (OSError, ValueError) as problem:
             error = problem
@@ -195,8 +202,8 @@ def remove_duplicates(places: list[Place]) -> list[Place]:
     return kept
 
 
-def clean(elements: list[dict]) -> list[Place]:
-    """Turn raw OpenStreetMap data into places the app can trust."""
+def clean(elements: list[dict], points: Sequence[Point] | None = None) -> list[Place]:
+    """Turn raw OpenStreetMap data into places the app can trust, near any of the points."""
     places = []
     for element in elements:
         tags = element.get("tags", {})
@@ -213,13 +220,25 @@ def clean(elements: list[dict]) -> list[Place]:
             longitude=round(longitude, 5),
             size_sqm=get_size(element) if place_type in (PlaceType.PARK, PlaceType.MALL) else None,
         )
-        if is_wanted(place, tags):
+        if is_wanted(place, tags) and (points is None or _is_near(place, element, points)):
             places.append(place)
     return remove_duplicates(places)
 
 
-def find_main_roads(elements: list[dict], areas: dict[str, tuple[float, float]]) -> list[Place]:
-    """The closest point of a ring road or highway to each area, if one is near enough."""
+def _is_near(place: Place, element: dict, points: Sequence[Point]) -> bool:
+    if place.type in (PlaceType.METRO, PlaceType.METRO_UNDER_CONSTRUCTION):
+        return True
+    # Part of a large park can be near even when its middle is not.
+    corners = [(p["lat"], p["lon"]) for p in element.get("geometry", []) if p]
+    return any(
+        distance_km(point, spot) <= RADIUS_KM
+        for point in points
+        for spot in (place.position, *corners[::5])
+    )
+
+
+def find_main_roads(elements: list[dict], points: Sequence[Point]) -> list[Place]:
+    """The closest place to reach a ring road or highway from each point, if near enough."""
     roads = []
     for element in elements:
         tags = element.get("tags", {})
@@ -234,22 +253,22 @@ def find_main_roads(elements: list[dict], areas: dict[str, tuple[float, float]])
             roads.append((f"way/{element['id']}", name, line))
 
     found = []
-    for center in areas.values():
-        points = [(closest_point(center, line), road_id, name) for road_id, name, line in roads]
-        if not points:
+    for start in points:
+        nearest = [(closest_point(start, line), road_id, name) for road_id, name, line in roads]
+        if not nearest:
             continue
-        point, road_id, name = min(points, key=lambda item: distance_km(center, item[0]))
-        if distance_km(center, point) <= ROAD_RADIUS_KM:
+        end, road_id, name = min(nearest, key=lambda item: distance_km(start, item[0]))
+        if distance_km(start, end) <= ROAD_RADIUS_KM:
             found.append(
                 Place(
                     id=road_id,
                     type=PlaceType.MAIN_ROAD,
                     name=name,
-                    latitude=round(point[0], 5),
-                    longitude=round(point[1], 5),
+                    latitude=round(end[0], 5),
+                    longitude=round(end[1], 5),
                 )
             )
-    return found
+    return list(dict.fromkeys(found))
 
 
 def to_text(city_places: CityPlaces) -> str:
@@ -266,7 +285,15 @@ def to_text(city_places: CityPlaces) -> str:
 def main() -> None:
     prices = json.loads((SAMPLE_DATA_DIR / f"{DEFAULT_CITY}_prices.json").read_text("utf-8"))
     areas = {name: tuple(area["center"]) for name, area in prices["localities"].items()}
-    data = download(build_query(list(areas.values())))
+    homes: dict[str, list[Point]] = {name: [] for name in areas}
+    for home in load_sample_listings(DEFAULT_CITY):
+        homes[home.locality].append((home.latitude, home.longitude))
+    circles = [
+        (center, max((distance_km(center, home) for home in homes[name]), default=0))
+        for name, center in areas.items()
+    ]
+    points = [*areas.values(), *(home for group in homes.values() for home in group)]
+    data = download(build_query(circles))
     if data.get("remark"):  # The server ran out of time and sent only part of the data
         raise SystemExit(f"Nothing saved, the download was incomplete: {data['remark']}")
 
@@ -277,7 +304,7 @@ def main() -> None:
         source_date=data["osm3s"]["timestamp_osm_base"][:10],
         radius_km=RADIUS_KM,
         areas=areas,
-        places=(*clean(data["elements"]), *find_main_roads(data["elements"], areas)),
+        places=(*clean(data["elements"], points), *find_main_roads(data["elements"], points)),
     )
     PLACES_DIR.mkdir(exist_ok=True)
     path = PLACES_DIR / f"{DEFAULT_CITY}.json"

@@ -7,7 +7,7 @@ This is the current plan. It builds on two reference documents:
 
 Where they disagree with this file, this file wins.
 
-**Status:** Phases 1 to 4 finished and live. Phase 5 (Area Analyst) in progress: places and scores are done, the agent is next.
+**Status:** Phases 1 to 4 finished and live. Phase 5 (Area Analyst) in progress: the agent is built, and score breakdowns in the app are next.
 
 ## Decisions
 
@@ -142,7 +142,7 @@ Real listings were the original plan. [Decision 11](DECISIONS.md#11-grow-the-sam
 - [x] Get nearby places from OpenStreetMap, clean them and save them in the repo
 - [x] Score schools, healthcare, connectivity (metro, main roads and buses), shopping and green spaces in code
 - [x] Look for reliable safety and growth data. None was found for each area, so both are "Not available"
-- [ ] Build the Area Analyst agent on top of these tools
+- [x] Build the Area Analyst agent on top of these tools, for areas and for single homes
 - [ ] Add score breakdowns to the app
 
 **Done when:** known inputs give the expected scores, the agent answers area questions on its own, and an outage shows "Not available".
