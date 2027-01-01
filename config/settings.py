@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 APP_NAME = "FindHome AI"
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 SAMPLE_DATA_DIR = PROJECT_DIR / "data" / "sample"
+PLACES_DIR = PROJECT_DIR / "data" / "places"
 
 CITIES = {
     "bangalore": {"name": "Bangalore", "center": (12.9716, 77.5946), "zoom": 11},

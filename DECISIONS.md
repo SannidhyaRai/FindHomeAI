@@ -113,3 +113,13 @@ If a decision changes, mark the old entry as replaced and add a new one, so the 
 - **Why:** We compared more than 20 datasets and found none that was recent, had prices and was clearly allowed to be republished. The recent ones with prices were scraped from property sites or had unclear sources, whatever their licence label said. The clearest licence was on data from around 2018. RERA data is official and recent, but has no sale prices. This is a portfolio project, so it needs good test data more than real homes for sale. More homes also make the search tests harder and more useful.
 - **Downside:** Nobody can buy these homes, and the prices are only as good as our research. We must keep labelling them clearly.
 - **Look at this again if:** a free, permitted source of recent listings with prices appears, or the app is meant for real buyers.
+
+## 12. Save OpenStreetMap places in the repo, and score only what we can count
+
+**Date:** 2026-12-30 | **Status:** Accepted
+
+- **Options:** ask OpenStreetMap on every visit, or save a cleaned copy. For safety and growth: estimate them, use news and property sites, or leave them out
+- **Chose:** a saved copy, refreshed by running a script now and then. Each area is scored from its centre on schools, healthcare, connectivity (metro, ring roads and highways, and buses), shopping and green spaces. Safety and growth are "Not available" and don't affect the overall score. A single home gets distances from its own map pin, but no score, because the homes are invented
+- **Why:** A saved copy is fast, works when OpenStreetMap is down, and gives the same score every time, so it can be tested. It also let us clean the data: about a third of the raw entries were duplicates, private, too small, unnamed or tagged wrongly, such as dental clinics marked as hospitals. We found no price growth figures for each area, and no recent crime figures we could confirm for each area. Raw crime counts would also make busy areas look unsafe.
+- **Downside:** The places slowly go out of date. Volunteers map some areas in more detail than others, so a low score can mean missing map data. Scores count places and don't judge how good they are. Distances are straight lines, and traffic isn't included.
+- **Look at this again if:** reliable safety or growth figures for each area appear, or the app covers areas that aren't chosen in advance.

@@ -6,7 +6,7 @@
 
 An agentic RAG app to help people in India find and evaluate homes. You describe what you want in plain language, and a team of AI agents searches listings, checks the neighbourhood and looks at the finances.
 
-> **Status: in progress.** Two of the five planned agents work: **Scout** finds homes from a request in plain language, and **Guide** answers home-buying questions with sources. They run on 120 sample homes in 12 Bangalore localities. See [PLAN.md](PLAN.md) for what's next.
+> **Status: in progress.** Three of the five planned agents work: **Scout** finds homes from a request in plain language, the **Area Analyst** says what a neighbourhood is like, and **Guide** answers home-buying questions with sources. They run on 120 sample homes in 12 Bangalore localities. See [PLAN.md](PLAN.md) for what's next.
 
 ## Run it locally
 
@@ -27,6 +27,7 @@ To run the tests: `venv\Scripts\python -m pytest`
 ## What works today
 
 - **Scout** turns *"2 BHK under ₹75 lakh, somewhere quiet"* into a search. If too few homes fit, it widens the search a little and says exactly what it changed.
+- **Area Analyst** answers *"Whitefield or HSR Layout if I don't have a car?"* using scores for schools, healthcare, connectivity, shopping and green spaces in 12 areas. It also finds the schools, hospitals, metro stations and shops nearest to any home in the app. Each answer opens up to show the scores and the reasons behind them. Anything without reliable data, such as safety, shows "Not available".
 - **Guide** answers questions about RERA, home loans, taxes and registration from 8 short guides based on official sources. If they don't cover something, it says so.
 - **Filters, cards and a map**, which keep working when the AI doesn't.
 
@@ -34,6 +35,7 @@ To run the tests: `venv\Scripts\python -m pytest`
 
 - Code compares Scout's search with the BHK, prices and localities the user typed, and reports every change it makes.
 - Guide's answers must cite a guide section, and figures that aren't in the cited sections or the question are rejected.
+- The Area Analyst's figures must belong to the area they describe, and it can only name places from the map data. If its answer keeps failing, the app shows a summary written by code.
 - If the main AI model is busy, a backup takes over. Each question can use at most 4 AI calls.
 
 ### Test results
@@ -42,6 +44,8 @@ To run the tests: `venv\Scripts\python -m pytest`
 |---|---|---|---|
 | Scout picks the right filters (40 questions) | 90% | 98% | 97% |
 | Scout never breaks a limit without saying so | 100% | 100% | 100% |
+| Area Analyst's answers are supported by its data (39 questions) | 90% | 100% | 95% |
+| Area Analyst declines what it has no data for (13 questions) | 100% | 100% | 100% |
 | Guide's answers are supported by its sources (15 questions) | 90% | 100% | 100% |
 | Guide declines what its guides don't cover (10 questions) | 100% | 100% | 100% |
 
@@ -52,7 +56,7 @@ These are small test sets that we wrote ourselves, and the agents were improved 
 ## What it will do when finished
 
 - Find homes from requests like *"3BHK under ₹1 crore in Whitefield with good schools"*
-- Score neighbourhoods using OpenStreetMap data
+- Show each neighbourhood's score, with the reasons behind it
 - Calculate EMIs and compare asking prices with similar listings
 - Answer questions about RERA, home loans and the buying process, with sources
 - Show results as cards and on a map, with side-by-side comparisons
@@ -92,6 +96,8 @@ The whole project is designed to run on free tiers.
 ## About the data
 
 The app uses 120 realistic sample listings with invented homes, projects and builders, clearly labelled in the app. Prices follow [researched ranges](data/sample/bangalore_prices.json) for each locality, and tests check every home's price, size and map pin. Real listings may be added later if a free, permitted source appears, with their source and date shown. Missing information will appear as "Not available" instead of being guessed.
+
+Nearby places in [data/places/](data/places/) are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), cleaned by our own importer and available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). They are used for neighbourhood scores.
 
 FindHome AI is a portfolio project, not financial or legal advice.
 
