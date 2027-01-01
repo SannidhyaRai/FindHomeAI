@@ -1,7 +1,10 @@
 """The chat box, where visitors choose which agent to ask."""
 
+from __future__ import annotations
+
 from collections.abc import Sequence
 from datetime import datetime, time, timedelta
+from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
 import streamlit as st
@@ -16,7 +19,12 @@ from config.settings import (
 from data.listing import Listing
 from data.places import CityPlaces
 from rag.guides import GuideSection
+from ui.components.area_scores import render_area_breakdown, render_area_table
 from utils.cache import AnswerCache, normalise
+
+if TYPE_CHECKING:  # Slow to load, so the app imports these only when they are needed
+    from agents.area_analyst import AreaAnswer
+    from agents.tools.areas import AreaBook
 
 SCOUT, AREAS, GUIDE = "Scout", "Area Analyst", "Guide"
 _JOBS = {
@@ -89,7 +97,7 @@ def _ask(
     # Imported here because these are slow to load, and only the chat needs them.
     from agents.area_analyst import ask_area_analyst
     from agents.common import ChatTurn
-    from agents.gemini import AgentError, Gemini
+    from agents.gemini import AgentError, Gemini, Reason
     from agents.guide import ask_guide
     from agents.runs import run_agent
     from agents.scout import ask_scout
@@ -99,7 +107,10 @@ def _ask(
 
     def ask(gemini: Gemini):
         if agent == AREAS:
-            book = _get_areas(listings, city_id)
+            try:
+                book = _get_areas(listings, city_id)
+            except (OSError, ValueError) as error:
+                raise AgentError("The saved places could not be read", Reason.NO_DATA) from error
             return ask_area_analyst(question, book, city_name, history, gemini)
         index = _get_index(listings, city_id)
         if agent == GUIDE:
@@ -121,18 +132,26 @@ def _ask(
     if agent == GUIDE:
         return {"role": "assistant", "text": answer.text, "sources": _source_lines(answer.sources)}
     if agent == AREAS:
-        credit = [] if answer.declined else [_map_credit(_get_areas(listings, city_id).city)]
-        notices = _sample_home_notice(answer.homes, listings)
-        return {
-            "role": "assistant",
-            "text": answer.text,
-            "notices": notices,
-            "sources": credit,
-        }
+        return _area_message(answer, _get_areas(listings, city_id), listings)
     if answer.results is not None:
         st.session_state.scout_results = answer.results
         st.session_state.scout_previous = answer.results
     return {"role": "assistant", "text": answer.text, "notices": _notices(answer.results)}
+
+
+def _area_message(answer: AreaAnswer, book: AreaBook, listings: list[Listing]) -> dict:
+    homes = {home.title: home.locality for home in listings if home.title in answer.homes}
+    return {
+        "role": "assistant",
+        "text": answer.text,
+        "notices": _sample_home_notice(answer.homes, listings),
+        "breakdowns": [
+            (score, [home for home, area in homes.items() if area == score.area])
+            for score in answer.scores
+        ],
+        "compared": [book.scores[area] for area in answer.compared],
+        "sources": [] if answer.declined else [_map_credit(book.city)],
+    }
 
 
 def _explain_failure(agent: str, reason: str) -> str:
@@ -149,6 +168,8 @@ def _explain_failure(agent: str, reason: str) -> str:
         )
     if reason == "not_set_up":
         return f"{agent} isn't set up on this site yet. {_FILTERS_WORK}"
+    if reason == "no_data":
+        return f"Area scores are not available right now. Please try again later. {_FILTERS_WORK}"
     return f"Something went wrong, so {agent} couldn't answer. {_FILTERS_WORK}"
 
 
@@ -203,6 +224,10 @@ def _show_message(message: dict) -> None:
         st.markdown(message["text"])
         for notice in message.get("notices", []):
             st.info(notice, icon=":material/info:")
+        for score, homes in message.get("breakdowns", []):
+            render_area_breakdown(score, homes)
+        if message.get("compared"):
+            render_area_table(message["compared"])
         if message.get("sources"):
             st.caption("**Sources**  \n" + "  \n".join(message["sources"]))
 
@@ -218,7 +243,7 @@ def render_chat(listings: list[Listing], city_id: str, city_name: str) -> None:
         key="agent",
     )
     messages = st.session_state.setdefault("messages", {name: [] for name in _JOBS})[agent]
-    chat = st.container(height=320) if messages else st.container()
+    chat = st.container(height=420) if messages else st.container()
     with chat:
         for message in messages:
             _show_message(message)

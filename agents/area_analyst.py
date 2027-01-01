@@ -89,6 +89,15 @@ class AreaAnswer:
     def homes(self) -> tuple[str, ...]:
         return tuple(name for name, found in self.facts.items() if "home" in found[0])
 
+    @property
+    def compared(self) -> tuple[str, ...]:
+        """Areas that were ranked against each other, best first."""
+        return tuple(
+            name
+            for name, found in self.facts.items()
+            if any("nearest_places" not in details for details in found)
+        )
+
 
 class AreaState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]

@@ -13,11 +13,12 @@ from config.settings import BACKUP_MODEL, CHAT_MODEL, MAX_AI_CALLS, get_google_a
 
 
 class Reason(StrEnum):
-    """Why Gemini could not answer. The app uses this to tell visitors what to do."""
+    """Why an agent could not answer. The app uses this to tell visitors what to do."""
 
     NOT_SET_UP = "not_set_up"  # The API key is missing or wrong
     BUSY = "busy"  # Overloaded, too slow, or over the limit per minute
     DAILY_LIMIT = "daily_limit"
+    NO_DATA = "no_data"  # The saved data an agent needs could not be read
     UNKNOWN = "unknown"
 
 

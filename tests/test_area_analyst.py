@@ -23,7 +23,7 @@ from agents.tools.areas import (
 from agents.tools.homes import ToolError
 from config.settings import MAX_AI_CALLS
 from data.listing import Listing
-from data.places import CityPlaces, Place, PlaceType
+from data.places import CityPlaces, Place, PlaceType, load_city_places
 from tests.fakes import FakeModel, call, gemini, homes_heading
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
@@ -90,6 +90,16 @@ CLASSIC = run_area_tool("LookAroundHome", {"name": "Kaveriya Classic"}, BOOK).fa
     "Kaveriya Classic"
 ]
 GOOD = "Hebbal scores 5.0 for schools, with 15 schools within 2 km."
+
+
+def ask_app(monkeypatch, question, *replies):
+    model = FakeModel(*replies)
+    monkeypatch.setattr(gemini_module, "connect", lambda name: model)
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    app.radio(key="agent").set_value("Area Analyst").run()
+    app.chat_input(key="question_area_analyst").set_value(question).run()
+    assert not app.exception
+    return app
 
 
 def ask(*replies, question="Is Hebbal good for families?", **kwargs):
@@ -432,6 +442,40 @@ def test_home_answers_say_that_the_home_is_a_sample(monkeypatch):
     assert any(item.value.startswith("Kaveriya Classic is a sample home.") for item in app.info)
 
 
+def test_breakdown_shows_each_score_with_its_reasons(monkeypatch):
+    lookup = call("ScoreArea", area="Hebbal")
+    app = ask_app(monkeypatch, "Is Hebbal good?", lookup, AIMessage("It is mixed."))
+    score = AreaBook(load_city_places("bangalore")).scores["Hebbal"]
+    [breakdown] = app.expander
+    assert breakdown.label == f"Hebbal: {score.overall:.1f} out of 10"
+    captions = [item.value for item in breakdown.caption]
+    for category in score.categories:
+        assert " · ".join(category.reasons) in captions
+    shown = [item.value for item in breakdown.markdown]
+    assert ":small[**Safety and Growth:** Not available]" in shown
+
+
+def test_breakdown_for_a_home_is_its_areas_score(monkeypatch):
+    lookup = call("LookAroundHome", name="Kaveriya Classic")
+    answer = AIMessage("Kaveriya Classic is in Jayanagar.")
+    app = ask_app(monkeypatch, "How is Kaveriya Classic?", lookup, answer)
+    assert app.expander[0].label.startswith("Jayanagar (around Kaveriya Classic): ")
+
+
+def test_comparison_is_shown_as_a_table_with_the_best_first(monkeypatch):
+    lookup = call("CompareAreas", categories=["Schools"])
+    app = ask_app(monkeypatch, "Best for schools?", lookup, AIMessage("Koramangala is best."))
+    table = app.dataframe[0].value
+    assert list(table["Schools"]) == sorted(table["Schools"], reverse=True)
+    assert len(table) == 12 and "Safety" not in table
+    assert any("Safety and Growth: Not available" in item.value for item in app.caption)
+
+
+def test_declined_answer_shows_no_scores(monkeypatch):
+    app = ask_app(monkeypatch, "Best biryani?", AIMessage(NOT_COVERED))
+    assert not app.expander and not app.dataframe
+
+
 def test_app_survives_when_the_places_cannot_be_read(monkeypatch):
     def broken(city):
         raise ValueError("bad file")
@@ -442,5 +486,5 @@ def test_app_survives_when_the_places_cannot_be_read(monkeypatch):
     app.radio(key="agent").set_value("Area Analyst").run()
     app.chat_input(key="question_area_analyst").set_value("Is Hebbal good?").run()
     assert not app.exception
-    assert "Something went wrong" in app.chat_message[-1].markdown[0].value
+    assert "scores are not available right now" in app.chat_message[-1].markdown[0].value
     assert any(item.value == homes_heading() for item in app.subheader)

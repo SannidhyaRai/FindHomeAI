@@ -2,7 +2,7 @@
 
 An agentic RAG app that helps people buy homes in New Delhi, Bangalore, Hyderabad and Noida. Five agents work together: Coordinator, Scout, Area Analyst, Finance and Guide. It is a public portfolio project with a hard ₹0 budget.
 
-**Status:** Phase 1 (sample listings, filters, cards and map), Phase 3 (search, Scout and Guide) and Phase 4 (120 sample homes) are built. Phase 5 is in progress: the Area Analyst answers in the chat, but its score breakdowns aren't in the app yet. Anything marked *(planned)* does not exist yet. Update this file as things are built.
+**Status:** Phase 1 (sample listings, filters, cards and map), Phase 3 (search, Scout and Guide), Phase 4 (120 sample homes) and Phase 5 (Area Analyst and area scores) are built. Phase 6 (Finance) is next. Anything marked *(planned)* does not exist yet. Update this file as things are built.
 
 ## Where to look
 
@@ -36,7 +36,7 @@ data/           Listing format, loader and sample data
   places/       Cleaned OpenStreetMap places (generated, don't edit)
 rag/            Embeddings, and home and guide search
 evals/          Test questions and scripts that measure AI quality
-ui/components/  Filter panel, property card, map and chat
+ui/components/  Filter panel, property card, map, chat and area scores
 utils/          Filtering, formatting, distances, area scores, saved answers and map links
 tests/          pytest tests
 ```

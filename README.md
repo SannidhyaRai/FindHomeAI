@@ -27,7 +27,7 @@ To run the tests: `venv\Scripts\python -m pytest`
 ## What works today
 
 - **Scout** turns *"2 BHK under ₹75 lakh, somewhere quiet"* into a search. If too few homes fit, it widens the search a little and says exactly what it changed.
-- **Area Analyst** answers *"Whitefield or HSR Layout if I don't have a car?"* using scores for schools, healthcare, connectivity, shopping and green spaces in 12 areas. It also finds the schools, hospitals, metro stations and shops nearest to any home in the app. It says when something, such as safety, isn't available.
+- **Area Analyst** answers *"Whitefield or HSR Layout if I don't have a car?"* using scores for schools, healthcare, connectivity, shopping and green spaces in 12 areas. It also finds the schools, hospitals, metro stations and shops nearest to any home in the app. Each answer opens up to show the scores and the reasons behind them. Anything without reliable data, such as safety, shows "Not available".
 - **Guide** answers questions about RERA, home loans, taxes and registration from 8 short guides based on official sources. If they don't cover something, it says so.
 - **Filters, cards and a map**, which keep working when the AI doesn't.
 
